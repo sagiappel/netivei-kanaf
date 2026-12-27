@@ -941,85 +941,64 @@
   }
 
   /* ========================================================================
-     CHAPTER 5: A YEAR IN THE SKY — 12-Month Scrubbed Sky, Flock & Species
+     CHAPTER 5: A YEAR IN THE SKY — Articulated Species Flocks in Flight
+     Phase 1: January with 3-layer Common Crane (Grus grus) flock + click-to-open
      ======================================================================== */
   function setupChapter5() {
+    const section = document.getElementById('chapter-5');
     const canvas = document.getElementById('year-canvas');
     const ctx = canvas.getContext('2d');
     const monthNameEl = document.getElementById('year-month-name');
     const monthCapEl = document.getElementById('year-month-caption');
     const dirLineEl = document.getElementById('year-direction-line');
-    const speciesStripEl = document.getElementById('year-species-strip');
     const railEl = document.getElementById('year-month-rail');
 
     let w = 1280, h = 720;
     const months = DATA.migrationOverview.monthlyPhenology;
 
-    // Verified monthly spotlight species & concise <=12 word caption per month
     const MONTH_META = [
-      { dir: 'חריפה בישראל', short: 'עשרות אלפי עגורים באגמון החולה וציפורי שיר אירופיות בגינות.', birds: ['common-crane', 'robin', 'great-cormorant'], sky: [[14, 30, 54], [38, 68, 98], [94, 128, 152]], flowDir: 0 },
-      { dir: 'תחילת נדידת האביב צפונה', short: 'סיסי החומות שבים לכותל ועיטי ערבות פותחים את עונת אילת.', birds: ['common-swift', 'lesser-kestrel', 'steppe-eagle'], sky: [[18, 42, 74], [52, 92, 128], [148, 168, 174]], flowDir: -0.5 },
-      { dir: 'נדידת אביב · צפונה', short: 'מאות אלפי חסידות לבנות ועקבים מזרחיים שוטפים את שמי אילת.', birds: ['white-stork', 'steppe-buzzard', 'barn-swallow'], sky: [[22, 62, 102], [74, 134, 174], [214, 198, 156]], flowDir: -1 },
-      { dir: 'שיא האביב · צפונה', short: 'מיליוני ציפורי שיר, שרקרקים ודורסים חוצים את המדבר צפונה.', birds: ['steppe-buzzard', 'bee-eater', 'blackcap'], sky: [[26, 78, 124], [96, 158, 196], [234, 212, 162]], flowDir: -1 },
-      { dir: 'סוף האביב · צפונה', short: 'שיא איות הצרעים באביב ותחילת עונת הקינון ברחבי הארץ.', birds: ['honey-buzzard', 'snake-eagle', 'bee-eater'], sky: [[32, 92, 138], [116, 172, 204], [242, 216, 158]], flowDir: -0.8 },
-      { dir: 'קיץ · עונת קינון', short: 'שמיים רגועים יחסית בזמן שהמינים היציבים והמקייצים מגדלים גוזלים.', birds: ['hoopoe', 'lesser-kestrel', 'palestine-sunbird'], sky: [[36, 98, 146], [126, 180, 210], [246, 214, 148]], flowDir: 0 },
-      { dir: 'שיא הקיץ', short: 'היציבים פעילים בשעות הבוקר ובסוף החודש מתחילה תנועה ראשונה דרומה.', birds: ['kingfisher', 'tristram-starling', 'spur-winged-lapwing'], sky: [[38, 90, 134], [134, 172, 196], [244, 196, 126]], flowDir: 0.25 },
-      { dir: 'פתיחת הסתיו · דרומה', short: 'להקות ענק של חסידות לבנות פותחות את זרם הסתיו דרומה.', birds: ['white-stork', 'bee-eater', 'honey-buzzard'], sky: [[30, 56, 94], [126, 114, 124], [238, 170, 102]], flowDir: 0.9 },
-      { dir: 'שיא הסתיו · דרומה', short: 'מאות אלפי איות צרעים ועיטי חורש ממלאים את שמי ישראל.', birds: ['honey-buzzard', 'lesser-spotted-eagle', 'white-pelican'], sky: [[22, 36, 66], [138, 78, 66], [236, 150, 84]], flowDir: 1 },
-      { dir: 'סתיו · דרומה', short: 'עשרות אלפי שקנאים חונים לתדלוק והעגורים נוחתים בעמק החולה.', birds: ['white-pelican', 'common-crane', 'white-wagtail'], sky: [[18, 30, 56], [112, 68, 72], [220, 138, 86]], flowDir: 1 },
-      { dir: 'סוף הסתיו · התבססות', short: 'אדומי-חזה, נחליאלים ועגורים מתמקמים בישראל לחודשי החורף.', birds: ['common-crane', 'robin', 'white-wagtail'], sky: [[13, 24, 46], [56, 62, 86], [156, 118, 98]], flowDir: 0.45 },
-      { dir: 'ליל חורף בישראל', short: 'עמק החולה, בריכות החוף ובריכות אילת מלאים בעופות מים חורפים.', birds: ['common-crane', 'flamingo', 'great-cormorant'], sky: [[9, 19, 38], [24, 46, 76], [62, 92, 122]], flowDir: 0 }
+      { dir: 'חריפה בישראל', short: 'עשרות אלפי עגורים באגמון החולה וציפורי שיר אירופיות בגינות.', sky: [[14, 30, 54], [38, 68, 98], [94, 128, 152]], flightDir: 1, pitch: 0 },
+      { dir: 'תחילת נדידת האביב · צפונה', short: 'סיסי החומות שבים לכותל ועיטי ערבות פותחים את עונת אילת.', sky: [[18, 42, 74], [52, 92, 128], [148, 168, 174]], flightDir: 1, pitch: -0.05 },
+      { dir: 'נדידת אביב · צפונה', short: 'מאות אלפי חסידות לבנות ועקבים מזרחיים שוטפים את שמי אילת.', sky: [[22, 62, 102], [74, 134, 174], [214, 198, 156]], flightDir: 1, pitch: -0.08 },
+      { dir: 'שיא האביב · צפונה', short: 'מיליוני ציפורי שיר, שרקרקים ודורסים חוצים את המדבר צפונה.', sky: [[26, 78, 124], [96, 158, 196], [234, 212, 162]], flightDir: 1, pitch: -0.08 },
+      { dir: 'סוף האביב · צפונה', short: 'שיא איות הצרעים באביב ותחילת עונת הקינון ברחבי הארץ.', sky: [[32, 92, 138], [116, 172, 204], [242, 216, 158]], flightDir: 1, pitch: -0.06 },
+      { dir: 'קיץ · עונת קינון', short: 'שמיים רגועים יחסית בזמן שהמינים היציבים והמקייצים מגדלים גוזלים.', sky: [[36, 98, 146], [126, 180, 210], [246, 214, 148]], flightDir: 1, pitch: 0 },
+      { dir: 'שיא הקיץ', short: 'היציבים פעילים בשעות הבוקר ובסוף החודש מתחילה תנועה ראשונה דרומה.', sky: [[38, 90, 134], [134, 172, 196], [244, 196, 126]], flightDir: 1, pitch: 0 },
+      { dir: 'פתיחת הסתיו · דרומה', short: 'להקות ענק של חסידות לבנות פותחות את זרם הסתיו דרומה.', sky: [[30, 56, 94], [126, 114, 124], [238, 170, 102]], flightDir: -1, pitch: 0.07 },
+      { dir: 'שיא הסתיו · דרומה', short: 'מאות אלפי איות צרעים ועיטי חורש ממלאים את שמי ישראל.', sky: [[22, 36, 66], [138, 78, 66], [236, 150, 84]], flightDir: -1, pitch: 0.08 },
+      { dir: 'סתיו · דרומה', short: 'עשרות אלפי שקנאים חונים לתדלוק והעגורים נוחתים בעמק החולה.', sky: [[18, 30, 56], [112, 68, 72], [220, 138, 86]], flightDir: -1, pitch: 0.07 },
+      { dir: 'סוף הסתיו · התבססות', short: 'אדומי-חזה, נחליאלים ועגורים מתמקמים בישראל לחודשי החורף.', sky: [[13, 24, 46], [56, 62, 86], [156, 118, 98]], flightDir: -1, pitch: 0.04 },
+      { dir: 'ליל חורף בישראל', short: 'עמק החולה, בריכות החוף ובריכות אילת מלאים בעופות מים חורפים.', sky: [[9, 19, 38], [24, 46, 76], [62, 92, 122]], flightDir: 1, pitch: 0 }
     ];
 
-    // Render clickable 12-month rail
     railEl.innerHTML = MONTH_SHORT
       .map((m, i) => `<button class="ym-tick ${i === 0 ? 'active' : ''}" data-ym="${i}">${m}</button>`)
       .join('');
 
-    // 260 sky flock birds whose visible count & velocity vector react live to the scrubbed month!
-    const YEAR_BIRDS = [];
-    for (let i = 0; i < 260; i++) {
-      YEAR_BIRDS.push({
-        x: Math.random(),
-        y: Math.random(),
-        speed: 0.0012 + Math.random() * 0.0022,
-        size: 3.5 + Math.random() * 5.5,
-        phase: Math.random() * Math.PI * 2,
-        rank: i / 260 // 0..1 determines whether visible at current month intensity
-      });
-    }
-
-    const yearState = { monthFloat: REDUCED_MOTION ? 8 : 0 };
+    const yearState = { monthFloat: 0 };
     let lastRenderedMonth = -1;
-    let time = 0;
+    let allMonthFlocks = [];
+    let leadHitTargets = [];
+    let hoveredBirdId = null;
+    let animTime = 0;
+    let lastTs = 0;
+    let isOnScreen = true;
+    let rafId = null;
+
+    function smoothstep(x) {
+      const t = Math.max(0, Math.min(1, x));
+      return t * t * (3 - 2 * t);
+    }
 
     function updateMonthUI(idx) {
       if (idx === lastRenderedMonth) return;
       lastRenderedMonth = idx;
-      const mData = months[idx];
-      const meta = MONTH_META[idx];
-
-      monthNameEl.textContent = mData.nameHe;
-      monthCapEl.textContent = meta.short;
-      dirLineEl.textContent = meta.dir;
-
+      monthNameEl.textContent = months[idx].nameHe;
+      monthCapEl.textContent = MONTH_META[idx].short;
+      dirLineEl.textContent = MONTH_META[idx].dir;
       railEl.querySelectorAll('.ym-tick').forEach((btn, i) => btn.classList.toggle('active', i === idx));
-
-      const birds = meta.birds.map((id) => DATA.birds.find((b) => b.id === id)).filter(Boolean);
-      speciesStripEl.innerHTML = birds
-        .map((b) => `
-          <button class="year-species-item" data-open-bird="${b.id}">
-            <span class="year-species-thumb">${window.getBirdArtHTML(b, 'minimal')}</span>
-            <span>${b.nameHe}</span>
-          </button>`)
-        .join('');
-
-      speciesStripEl.querySelectorAll('[data-open-bird]').forEach((btn) => {
-        btn.addEventListener('click', () => openBirdPanel(btn.dataset.openBird));
-      });
     }
 
-    // Allow clicking any month on the rail to scroll directly to that month!
     railEl.querySelectorAll('[data-ym]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const idx = Number(btn.dataset.ym);
@@ -1029,9 +1008,8 @@
           drawYear();
           return;
         }
-        const sec = document.getElementById('chapter-5');
-        const top = sec.offsetTop;
-        const maxScroll = Math.max(1, sec.offsetHeight - window.innerHeight);
+        const top = section.offsetTop;
+        const maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
         window.scrollTo({ top: top + (idx / 11) * maxScroll, behavior: 'smooth' });
       });
     });
@@ -1039,6 +1017,11 @@
     function lerp(a, b, t) { return a + (b - a) * t; }
     function lerpRGB(c1, c2, t) {
       return `rgb(${Math.round(lerp(c1[0], c2[0], t))},${Math.round(lerp(c1[1], c2[1], t))},${Math.round(lerp(c1[2], c2[2], t))})`;
+    }
+
+    function rebuildFlocks() {
+      const isMob = w <= 768;
+      allMonthFlocks = MONTH_META.map((m, idx) => window.YearSkyFlock.buildMonthFlock(idx, isMob, m.flightDir));
     }
 
     function resize() {
@@ -1051,7 +1034,36 @@
       canvas.style.width = w + 'px';
       canvas.style.height = h + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildFlocks();
+      drawYear();
     }
+
+    function findHitTarget(px, py) {
+      // Iterate in reverse so foreground (lead) bird wins over background if ever near
+      for (let i = leadHitTargets.length - 1; i >= 0; i--) {
+        const hb = leadHitTargets[i];
+        if (px >= hb.x1 && px <= hb.x2 && py >= hb.y1 && py <= hb.y2) return hb.id;
+      }
+      return null;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const hit = findHitTarget(e.clientX - r.left, e.clientY - r.top);
+      hoveredBirdId = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      hoveredBirdId = null;
+      canvas.style.cursor = 'default';
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const r = canvas.getBoundingClientRect();
+      const hit = findHitTarget(e.clientX - r.left, e.clientY - r.top);
+      if (hit) openBirdPanel(hit);
+    });
 
     function drawYear() {
       const mf = Math.max(0, Math.min(11, yearState.monthFloat));
@@ -1061,7 +1073,7 @@
       const activeIdx = Math.round(mf);
       updateMonthUI(activeIdx);
 
-      // Smoothly interpolate sky colors between months
+      // 1. Smoothly Interpolated 12-Month Sky Gradient
       const s0 = MONTH_META[i0].sky;
       const s1 = MONTH_META[i1].sky;
       const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -1071,62 +1083,176 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Flock size & flight direction driven live by month's verified migration intensity!
-      const intensity = lerp(months[i0].total, months[i1].total, frac) / 10; // 0.2 -> 1.0
-      const flowDir = lerp(MONTH_META[i0].flowDir, MONTH_META[i1].flowDir, frac); // -1 north/up, +1 south/down, 0 calm
+      const midTint = [
+        Math.round(lerp(s0[1][0], s1[1][0], frac)),
+        Math.round(lerp(s0[1][1], s1[1][1], frac)),
+        Math.round(lerp(s0[1][2], s1[1][2], frac))
+      ];
 
-      for (let i = 0; i < YEAR_BIRDS.length; i++) {
-        const b = YEAR_BIRDS[i];
-        if (b.rank > intensity) continue;
+      leadHitTargets = [];
 
-        if (!REDUCED_MOTION) {
-          if (Math.abs(flowDir) > 0.15) {
-            b.y += flowDir * b.speed * 1.45;
-            b.x -= flowDir * b.speed * 0.55;
-          } else {
-            b.x -= b.speed * 0.5;
-            b.y += Math.sin(time + b.phase) * 0.0004;
-          }
-          if (b.y > 1.06) b.y = -0.06;
-          if (b.y < -0.06) b.y = 1.06;
-          if (b.x < -0.06) b.x = 1.06;
-          if (b.x > 1.06) b.x = -0.06;
+      // 2. Render only visible active/transitioning month flocks (|mf - m| < 0.96 -> max 2 months at 60fps!)
+      const DWELL = 0.22; // Comfortable dwell plateau around each month center so NO head/beak ever clips!
+      for (let m = 0; m < 12; m++) {
+        const delta = mf - m; // <0: approaching from previous month | 0: active | >0: exiting to next month
+        if (Math.abs(delta) >= 0.96) continue;
+
+        const meta = MONTH_META[m];
+        const flock = allMonthFlocks[m];
+        if (!flock) continue;
+
+        // Smooth fly-in (-1 -> 0) and fly-out (0 -> +1) curve with clean center dwell!
+        let travel = 0;
+        if (delta > DWELL) {
+          travel = smoothstep((delta - DWELL) / (0.96 - DWELL));
+        } else if (delta < -DWELL) {
+          travel = -smoothstep((-delta - DWELL) / (0.96 - DWELL));
         }
 
-        const sx = b.x * w;
-        const sy = b.y * h;
-        const sz = b.size;
-        const flap = Math.sin(time * 3.2 + b.phase) * sz * 0.35;
-        const angle = Math.abs(flowDir) > 0.15 ? (flowDir > 0 ? 0.42 : -0.42) : 0;
+        // dir = +1 means birds face LEFT (fly from right -> left, so travel>0 moves -x)
+        // dir = -1 means birds face RIGHT (fly from left -> right, so travel>0 moves +x)
+        const dir = meta.flightDir;
+        const pitch = meta.pitch;
 
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(angle);
-        ctx.globalAlpha = 0.22 + (1 - b.rank) * 0.55;
-        ctx.fillStyle = activeIdx >= 3 && activeIdx <= 6 ? '#0F2233' : '#F4EEE4';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(-sz * 0.55, -sz * 0.38 + flap, -sz, flap);
-        ctx.quadraticCurveTo(-sz * 0.4, -sz * 0.06, 0, sz * 0.18);
-        ctx.quadraticCurveTo(sz * 0.4, -sz * 0.06, sz, flap);
-        ctx.quadraticCurveTo(sz * 0.55, -sz * 0.38 + flap, 0, 0);
-        ctx.fill();
-        ctx.restore();
+        for (let i = 0; i < flock.length; i++) {
+          const b = flock[i];
+          const targetPxW = w * b.sizePct;
+          const sc = targetPxW / (b.localLen || 220);
+
+          // Scroll moves flock smoothly across full viewport width in its natural flight direction
+          const spanX = w * 1.38 * b.speedMul;
+          const scrollDx = -dir * travel * spanX;
+          const scrollDy = travel * h * (pitch * 2.2) * b.speedMul;
+
+          // Subtle gentle living drift even when scrolling stops
+          const idleX = REDUCED_MOTION ? 0 : Math.sin(animTime * 0.36 + b.phaseOffset) * (b.isLead ? 8 : 5);
+          const idleY = REDUCED_MOTION ? 0 : Math.cos(animTime * 0.48 + b.phaseOffset) * (b.isLead ? 5 : 3);
+
+          const cx = b.xBase * w + scrollDx + idleX;
+          const cy = b.yBase * h + scrollDy + idleY;
+
+          // Cull cleanly if fully outside screen
+          if (cx + targetPxW * 0.85 < -30 || cx - targetPxW * 0.85 > w + 30) continue;
+
+          const phase = REDUCED_MOTION ? (0.45 + b.phaseOffset * 0.5) : (animTime * b.freq + b.phaseOffset);
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(pitch);
+          ctx.scale(dir * sc, sc);
+          window.YearSkyFlock.drawSpeciesInFlight(ctx, b.id, phase, {
+            depthMix: b.depthMix,
+            skyTint: midTint
+          });
+          ctx.restore();
+
+          // Species label next to each Lead Bird + Click Hitbox (only when cleanly inside viewport)
+          if (b.isLead && b.labelHe && Math.abs(travel) < 0.72) {
+            const isHovered = hoveredBirdId === b.id;
+            const halfW = targetPxW * 0.5;
+            const halfH = Math.max(38, targetPxW * 0.28);
+
+            // Clamp label strictly inside safe corridor (never over top-right text or bottom month rail)
+            const labelX = Math.max(58, Math.min(w - 58, cx));
+            const labelY = Math.min(h - 94, Math.max(h * 0.34, cy + halfH * 0.68));
+            const labelAlpha = Math.max(0, 1 - Math.abs(travel) * 1.45);
+
+            ctx.save();
+            ctx.globalAlpha = labelAlpha;
+            ctx.font = '700 13.5px Heebo, sans-serif';
+            ctx.textAlign = 'center';
+            const textW = ctx.measureText(b.labelHe).width;
+
+            // Crisp readable label over both dark winter & bright summer skies
+            ctx.shadowColor = 'rgba(9, 21, 38, 0.82)';
+            ctx.shadowBlur = 9;
+            ctx.fillStyle = isHovered ? '#E8A652' : '#F7F5F0';
+            ctx.fillText(b.labelHe, labelX, labelY);
+
+            ctx.strokeStyle = isHovered ? '#E8A652' : 'rgba(247, 245, 240, 0.42)';
+            ctx.lineWidth = isHovered ? 1.8 : 1;
+            ctx.beginPath();
+            ctx.moveTo(labelX - textW * 0.5, labelY + 5);
+            ctx.lineTo(labelX + textW * 0.5, labelY + 5);
+            ctx.stroke();
+            ctx.restore();
+
+            if (labelAlpha > 0.35) {
+              leadHitTargets.push({
+                id: b.id,
+                x1: cx - halfW,
+                x2: cx + halfW,
+                y1: cy - halfH,
+                y2: Math.max(cy + halfH, labelY + 14)
+              });
+            }
+          }
+        }
       }
     }
 
-    function loop() { if (!REDUCED_MOTION) time += 0.024; drawYear(); requestAnimationFrame(loop); }
+    function loop(ts) {
+      if (!isOnScreen) {
+        rafId = null;
+        return;
+      }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      if (!REDUCED_MOTION) animTime += dt;
+      drawYear();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startLoop() {
+      if (REDUCED_MOTION || rafId) return;
+      lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    // Pause animation completely whenever Chapter 5 is off screen!
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          isOnScreen = entries[0].isIntersecting;
+          if (isOnScreen) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: '140px 0px' }
+      );
+      obs.observe(section);
+    }
+
     resize();
     window.addEventListener('resize', resize);
-    updateMonthUI(Math.round(yearState.monthFloat));
+    updateMonthUI(0);
 
-    if (REDUCED_MOTION) { drawYear(); return; }
-    requestAnimationFrame(loop);
+    if (REDUCED_MOTION) {
+      drawYear();
+      return;
+    }
+
+    startLoop();
 
     gsap.to(yearState, {
       monthFloat: 11,
       ease: 'none',
-      scrollTrigger: { trigger: '#chapter-5', start: 'top top', end: 'bottom bottom', scrub: 0.4 }
+      scrollTrigger: {
+        trigger: '#chapter-5',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.4,
+        onUpdate: () => {
+          if (isOnScreen) drawYear();
+        }
+      }
     });
   }
 

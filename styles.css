@@ -311,44 +311,6 @@ button, input { font-family: inherit; }
   text-shadow: 0 10px 36px rgba(6, 14, 28, 0.4);
 }
 
-.year-species-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-  pointer-events: auto;
-}
-
-.year-species-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 16px 6px 8px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(9, 21, 38, 0.34);
-  backdrop-filter: blur(12px);
-  color: var(--ink-light);
-  font-size: 0.94rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 220ms var(--ease), background-color 220ms ease;
-}
-
-.year-species-item:hover {
-  transform: translateY(-2px);
-  background: rgba(9, 21, 38, 0.62);
-}
-
-.year-species-thumb {
-  width: 36px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-}
-
-.year-species-thumb svg { width: 100%; height: 100%; }
-
 .year-hud::after {
   content: '';
   position: absolute;
@@ -361,7 +323,6 @@ button, input { font-family: inherit; }
 }
 
 .year-headline-block,
-.year-species-strip,
 .year-month-rail {
   position: relative;
   z-index: 2;
@@ -930,8 +891,6 @@ button, input { font-family: inherit; }
   .story-caption .caption-line { font-size: 1rem; margin-top: 8px; }
 
   .year-hud { padding: calc(68px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); }
-  .year-species-strip { gap: 8px; }
-  .year-species-item { padding: 6px 12px 6px 6px; font-size: 0.86rem; min-height: 42px; }
   .year-month-rail { grid-template-columns: repeat(6, 1fr); gap: 4px; }
   .ym-tick { min-height: 36px; font-size: 0.78rem; }
 

@@ -158,16 +158,13 @@
       <div class="chapter-stage">
         <canvas id="year-canvas" class="stage-canvas"></canvas>
 
-        <!-- Minimal HUD Overlay for Active Month & Main Species -->
+        <!-- Minimal HUD Overlay for Active Month -->
         <div class="year-hud">
           <div class="year-headline-block">
             <div class="year-direction-line" id="year-direction-line"></div>
             <h2 class="display-year-month" id="year-month-name">ינואר</h2>
             <p class="caption-line" id="year-month-caption"></p>
           </div>
-
-          <!-- Active Month's Key Species (Clickable -> Bird Panel) -->
-          <div class="year-species-strip" id="year-species-strip"></div>
 
           <!-- Minimal 12-Month Progress Rail -->
           <div class="year-month-rail" id="year-month-rail" aria-label="ציר 12 חודשים"></div>
@@ -348,6 +345,7 @@
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="data.js"></script>
   <script src="bird-art.js"></script>
+  <script src="year-birds.js"></script>
   <script src="globe.js"></script>
   <script src="app.js"></script>
 </body>
