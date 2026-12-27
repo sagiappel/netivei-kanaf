@@ -717,20 +717,23 @@
       ctx.quadraticCurveTo(w * 0.82, groundY + 26, w, groundY + 6);
       ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
 
-      // 3. Rising Warm-Air Thermal Column (Grows as scroll begins!)
+      // 3. Soft Organic Rising Warm-Air Thermal Column (feathered horizontally, no hard edges!)
       const thermIntensity = Math.min(1, Math.max(0.25, p * 2.4));
-      const colGrad = ctx.createLinearGradient(thermX, groundY, thermX, topY - 20);
-      colGrad.addColorStop(0, `rgba(204, 90, 51, ${(0.28 * thermIntensity).toFixed(2)})`);
-      colGrad.addColorStop(0.55, `rgba(232, 166, 82, ${(0.18 * thermIntensity).toFixed(2)})`);
-      colGrad.addColorStop(1, 'rgba(232, 166, 82, 0)');
-      ctx.fillStyle = colGrad;
-      ctx.beginPath();
-      ctx.moveTo(thermX - 46, groundY);
-      ctx.lineTo(thermX - 92, topY - 20);
-      ctx.lineTo(thermX + 92, topY - 20);
-      ctx.lineTo(thermX + 46, groundY);
-      ctx.closePath();
-      ctx.fill();
+      ctx.save();
+      const colH = groundY - (topY - 30);
+      for (let band = 0; band < 18; band++) {
+        const u = band / 18;
+        const y = groundY - u * colH;
+        const halfW = 54 + u * 54;
+        const hGrad = ctx.createLinearGradient(thermX - halfW, y, thermX + halfW, y);
+        const alpha = Math.sin(u * Math.PI * 0.92 + 0.15) * 0.22 * thermIntensity;
+        hGrad.addColorStop(0, 'rgba(204, 90, 51, 0)');
+        hGrad.addColorStop(0.5, `rgba(214, 114, 58, ${alpha.toFixed(3)})`);
+        hGrad.addColorStop(1, 'rgba(204, 90, 51, 0)');
+        ctx.fillStyle = hGrad;
+        ctx.fillRect(thermX - halfW, y - colH / 16, halfW * 2, colH / 14);
+      }
+      ctx.restore();
 
       // Rising convection wave ribbons & warm-air upward strokes
       ctx.save();
@@ -779,27 +782,111 @@
       ctx.stroke();
       ctx.restore();
 
-      // 5. The Hero Soaring Bird (Crisp Silhouetted Stork/Raptor)
+      // 5. The Hero Soaring Bird — Crisp Minimalist White Stork with Slotted Dark Wingtips
       const bird = sampleBirdPos(p);
       ctx.save();
       ctx.translate(bird.x, bird.y);
-      ctx.rotate(bird.bank);
-      ctx.scale((bird.facingLeft ? 1 : -1) * bird.scale, bird.scale);
+      ctx.rotate(bird.bank * 0.75);
+      const dir = bird.facingLeft ? 1 : -1;
+      const sc = bird.scale * (isMob ? 1.15 : 1.38);
+      ctx.scale(dir * sc, sc);
 
-      // Subtle golden rim highlight
-      ctx.shadowColor = 'rgba(232, 166, 82, 0.45)';
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = '#141C21';
-      // Broad thermal-soaring raptor silhouette with slotted tips
+      // Soft atmospheric shadow under bird
+      ctx.shadowColor = 'rgba(20, 28, 33, 0.18)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 4;
+
+      // Far wing (swept gracefully upward, white coverts + dark primary flight feathers)
+      ctx.fillStyle = '#1D252B';
       ctx.beginPath();
-      ctx.moveTo(-26, 2); // beak/head leading
-      ctx.quadraticCurveTo(-12, -16, 4, -8);
-      ctx.quadraticCurveTo(18, -18, 32, -4); // far wing
-      ctx.quadraticCurveTo(16, 0, 12, 8);    // tail
-      ctx.quadraticCurveTo(-2, 4, -10, 14);  // near wing swept
-      ctx.quadraticCurveTo(-18, 6, -26, 2);
+      ctx.moveTo(-4, -2);
+      ctx.bezierCurveTo(2, -16, 16, -26, 30, -28);
+      ctx.lineTo(35, -24); // slotted finger 1
+      ctx.lineTo(29, -20);
+      ctx.lineTo(34, -17); // slotted finger 2
+      ctx.lineTo(26, -13);
+      ctx.lineTo(30, -10); // slotted finger 3
+      ctx.bezierCurveTo(18, -6, 8, -2, -4, -2);
       ctx.closePath();
       ctx.fill();
+
+      // White inner coverts of far wing
+      ctx.fillStyle = '#FAF6EE';
+      ctx.beginPath();
+      ctx.moveTo(-5, -2);
+      ctx.bezierCurveTo(1, -13, 12, -20, 22, -22);
+      ctx.bezierCurveTo(15, -13, 8, -7, -2, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Long trailing coral-red stork legs behind tail
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.strokeStyle = '#C84B31';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(12, 3);
+      ctx.lineTo(28, 7);
+      ctx.moveTo(11, 4.5);
+      ctx.lineTo(26, 9.5);
+      ctx.stroke();
+
+      // Sleek streamlined white stork torso, outstretched neck & head
+      ctx.fillStyle = '#FDFBF7';
+      ctx.strokeStyle = 'rgba(20, 28, 33, 0.25)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(-22, -1.5); // head
+      ctx.quadraticCurveTo(-12, -4.5, -2, -3.5);
+      ctx.quadraticCurveTo(8, -2.5, 16, 2.5); // tail
+      ctx.quadraticCurveTo(6, 6.5, -6, 4.5); // belly
+      ctx.quadraticCurveTo(-15, 2.5, -22, 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sharp coral-red pointed bill
+      ctx.fillStyle = '#CC4E35';
+      ctx.beginPath();
+      ctx.moveTo(-21, -1.6);
+      ctx.lineTo(-33, 0.4);
+      ctx.lineTo(-21, 1.1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Tiny crisp eye
+      ctx.fillStyle = '#141C21';
+      ctx.beginPath();
+      ctx.arc(-19.5, -0.5, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Near wing (gracefully arched forward/downward with crisp white leading edge & dark slotted tips)
+      ctx.fillStyle = '#1D252B';
+      ctx.beginPath();
+      ctx.moveTo(-7, 1);
+      ctx.bezierCurveTo(-4, 14, 4, 24, 15, 28);
+      ctx.lineTo(19, 25); // finger 1
+      ctx.lineTo(15, 21);
+      ctx.lineTo(20, 19); // finger 2
+      ctx.lineTo(15, 15);
+      ctx.lineTo(19, 13); // finger 3
+      ctx.bezierCurveTo(11, 8, 5, 3, -2, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp ivory-white leading coverts of near wing
+      ctx.fillStyle = '#FAF6EE';
+      ctx.beginPath();
+      ctx.moveTo(-7, 1);
+      ctx.bezierCurveTo(-4, 11, 2, 18, 10, 22);
+      ctx.bezierCurveTo(7, 12, 3, 5, -2, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(20, 28, 33, 0.22)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
       ctx.restore();
 
       // 6. Clean Minimalist Vertical Altitude Meter (Left Edge — Zero Boxes!)
