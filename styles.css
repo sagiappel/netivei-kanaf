@@ -1,0 +1,960 @@
+/* ==========================================================================
+   נתיבי כנף — Cinematic Scrollytelling Design System (Chapters 1–7)
+   Single Modern Font: Heebo | Full-Bleed Pinned Scenes | 60fps Composited
+   Sky-Journey Palette:
+   Dawn Blue -> Orbital Indigo -> Warm Daylight -> Dusk Gold -> Dynamic 12-Month Sky -> Night Indigo
+   ========================================================================== */
+
+:root {
+  --font: 'Heebo', system-ui, -apple-system, sans-serif;
+  --night-deep: #091526;
+  --daylight-bg: #EBE4D6;
+  --ink-light: #F7F5F0;
+  --ink-light-muted: rgba(247, 245, 240, 0.78);
+  --ink-dark: #141C21;
+  --ink-dark-muted: rgba(20, 28, 33, 0.72);
+  --accent-amber: #E8A652;
+  --accent-terracotta: #CC5A33;
+  --nav-h: 52px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  background: var(--night-deep);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink-light);
+  background: var(--night-deep);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+button, input { font-family: inherit; }
+
+/* ==========================================================================
+   Thin Minimal Auto-Hiding Navbar
+   ========================================================================== */
+.top-nav {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: var(--nav-h);
+  z-index: 200;
+  background: rgba(9, 21, 38, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transform: translateY(0);
+  transition: transform 320ms var(--ease), background-color 360ms ease, color 360ms ease, border-color 360ms ease;
+  will-change: transform;
+}
+
+.top-nav.hidden { transform: translateY(-100%); }
+
+.top-nav.on-light {
+  background: rgba(235, 228, 214, 0.8);
+  border-bottom-color: rgba(20, 28, 33, 0.09);
+  color: var(--ink-dark);
+}
+
+.top-nav-inner {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3.5vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.nav-brand {
+  font-weight: 900;
+  font-size: 1.04rem;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-chapters {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 26px);
+}
+
+.nav-ch {
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: inherit;
+  opacity: 0.56;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 220ms ease;
+}
+
+.nav-ch:hover,
+.nav-ch.active {
+  opacity: 1;
+  font-weight: 700;
+}
+
+.nav-notebook-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 200ms ease, transform 200ms var(--ease);
+}
+
+.top-nav.on-light .nav-notebook-btn { border-color: rgba(20, 28, 33, 0.22); }
+.nav-notebook-btn:hover { opacity: 0.82; transform: translateY(-1px); }
+.nav-nb-count { font-weight: 300; opacity: 0.78; font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   Full-Screen Sticky Scrollytelling Chapters (Chapters 1–5)
+   ========================================================================== */
+.story-chapter {
+  position: relative;
+  width: 100%;
+}
+
+.chapter-opening { background: linear-gradient(180deg, #091526 0%, #163357 60%, #0B192C 100%); }
+.chapter-journey { background: linear-gradient(180deg, #0B192C 0%, #102640 72%, #24455C 100%); }
+.chapter-corridor { background: var(--daylight-bg); }
+.chapter-flight { background: linear-gradient(180deg, #EBE4D6 0%, #ECD7B2 55%, #D59A62 100%); }
+.chapter-year { background: #0E223A; }
+
+.chapter-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.step-triggers {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  margin-top: -100vh;
+}
+
+.step-trigger { height: 115vh; width: 100%; }
+.step-trigger:first-child { margin-top: 25vh; }
+.step-trigger:last-child { height: 135vh; }
+
+/* ==========================================================================
+   Bold Minimalist Typography Overlay (Max 1 Headline + 1 Sentence <= 12 words)
+   ========================================================================== */
+.opening-title-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 clamp(20px, 6vw, 72px);
+  z-index: 10;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.display-giant {
+  font-size: clamp(3rem, 7.6vw, 6.8rem);
+  font-weight: 900;
+  line-height: 1.02;
+  color: var(--ink-light);
+  text-shadow: 0 12px 44px rgba(6, 14, 28, 0.45);
+}
+
+.opening-title-wrap .caption-line {
+  margin-top: 20px;
+  font-size: clamp(1.1rem, 2vw, 1.55rem);
+  font-weight: 300;
+  color: var(--ink-light-muted);
+  max-width: 560px;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--ink-light-muted);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.scroll-hint-bar {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, var(--accent-amber), transparent);
+}
+
+.story-caption-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.story-caption {
+  position: absolute;
+  top: 50%;
+  right: clamp(28px, 6vw, 92px);
+  width: min(440px, 38vw);
+  transform: translate3d(0, calc(-50% + 22px), 0);
+  opacity: 0;
+  transition: opacity 200ms ease-out, transform 340ms var(--ease);
+  will-change: transform, opacity;
+}
+
+.story-caption.is-active {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+  transition: opacity 380ms var(--ease) 70ms, transform 420ms var(--ease) 70ms;
+}
+
+.display-chapter {
+  font-size: clamp(2.1rem, 4.4vw, 3.85rem);
+  font-weight: 900;
+  line-height: 1.06;
+  color: var(--ink-light);
+  text-shadow: 0 8px 34px rgba(6, 14, 28, 0.5);
+}
+
+.story-caption .caption-line,
+.chapter-head-minimal .caption-line,
+.year-headline-block .caption-line {
+  margin-top: 14px;
+  font-size: clamp(1.04rem, 1.5vw, 1.3rem);
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--ink-light-muted);
+}
+
+.story-caption-light .display-chapter {
+  color: var(--ink-dark);
+  text-shadow: 0 2px 24px rgba(235, 228, 214, 0.92);
+}
+
+.story-caption-light .caption-line {
+  color: var(--ink-dark-muted);
+  text-shadow: 0 2px 18px rgba(235, 228, 214, 0.92);
+}
+
+/* ==========================================================================
+   CHAPTER 5: A YEAR IN THE SKY (12-Month Pinned HUD)
+   ========================================================================== */
+.year-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  padding: clamp(76px, 9vh, 108px) clamp(24px, 6vw, 86px) clamp(26px, 4.5vh, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.year-headline-block {
+  max-width: 560px;
+}
+
+.year-direction-line {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--accent-amber);
+  margin-bottom: 6px;
+}
+
+.display-year-month {
+  font-size: clamp(3.2rem, 7vw, 6.2rem);
+  font-weight: 900;
+  line-height: 0.98;
+  color: var(--ink-light);
+  text-shadow: 0 10px 36px rgba(6, 14, 28, 0.4);
+}
+
+.year-species-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.year-species-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(9, 21, 38, 0.34);
+  backdrop-filter: blur(12px);
+  color: var(--ink-light);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 220ms var(--ease), background-color 220ms ease;
+}
+
+.year-species-item:hover {
+  transform: translateY(-2px);
+  background: rgba(9, 21, 38, 0.62);
+}
+
+.year-species-thumb {
+  width: 36px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+}
+
+.year-species-thumb svg { width: 100%; height: 100%; }
+
+.year-hud::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 21, 38, 0.52) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.year-headline-block,
+.year-species-strip,
+.year-month-rail {
+  position: relative;
+  z-index: 2;
+}
+
+.year-month-rail {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.ym-tick {
+  border: none;
+  background: transparent;
+  color: rgba(247, 245, 240, 0.72);
+  text-shadow: 0 1px 8px rgba(9, 21, 38, 0.55);
+  font-size: 0.8rem;
+  font-weight: 400;
+  padding: 8px 2px 4px;
+  border-top: 2px solid rgba(247, 245, 240, 0.28);
+  cursor: pointer;
+  transition: color 220ms ease, border-color 220ms ease;
+}
+
+.ym-tick.active {
+  color: var(--ink-light);
+  font-weight: 900;
+  border-top-color: var(--accent-amber);
+}
+
+/* ==========================================================================
+   CHAPTER 6 & 7: INTERACTIVE FULL-BLEED CHAPTERS (Near You & All 38 Birds)
+   ========================================================================== */
+.interactive-chapter {
+  position: relative;
+  width: 100%;
+  padding: clamp(86px, 11vh, 136px) clamp(20px, 5vw, 72px);
+}
+
+.chapter-near {
+  background: linear-gradient(180deg, #0B182C 0%, #102438 100%);
+}
+
+.chapter-all-birds {
+  background: linear-gradient(180deg, #102438 0%, #09131E 100%);
+  padding-bottom: clamp(100px, 12vh, 150px);
+}
+
+.chapter-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.chapter-head-minimal {
+  max-width: 680px;
+  margin-bottom: 36px;
+}
+
+/* Chapter 6 Controls (Uncluttered, Zero Boxes) */
+.near-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 36px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.season-switch {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.season-tab {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: var(--ink-light-muted);
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 220ms var(--ease);
+}
+
+.season-tab:hover { border-color: rgba(255, 255, 255, 0.48); color: var(--ink-light); }
+.season-tab.active {
+  background: var(--accent-amber);
+  border-color: transparent;
+  color: #091526;
+}
+
+.near-search-wrap {
+  position: relative;
+  width: min(320px, 100%);
+}
+
+.minimal-input {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: var(--ink-light);
+  font-size: 0.98rem;
+  font-weight: 300;
+  padding: 9px 2px;
+  outline: none;
+  transition: border-color 220ms ease;
+}
+
+.minimal-input::placeholder { color: rgba(247, 245, 240, 0.42); }
+.minimal-input:focus { border-bottom-color: var(--accent-amber); }
+
+.near-autocomplete {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline: 0;
+  background: #102032;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  overflow: hidden;
+  z-index: 30;
+  display: none;
+}
+
+.near-autocomplete.open { display: block; }
+
+.near-ac-item {
+  width: 100%;
+  text-align: right;
+  border: none;
+  background: transparent;
+  color: var(--ink-light);
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.near-ac-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Chapter 6 Split Stage */
+.near-stage {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.near-map-col {
+  position: sticky;
+  top: 72px;
+}
+
+.near-israel-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.near-pin { cursor: pointer; }
+.near-pin .np-ring { opacity: 0; }
+.near-pin.active .np-dot, .near-pin:hover .np-dot { fill: var(--accent-amber); r: 8.5; }
+.near-pin.active .np-ring { opacity: 0.85; }
+
+.np-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink-light);
+  paint-order: stroke;
+  stroke: rgba(13, 27, 42, 0.85);
+  stroke-width: 4px;
+  pointer-events: none;
+}
+
+.near-pin.active .np-label { fill: var(--accent-amber); }
+
+.near-results-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.near-results-head h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+}
+
+.near-count-num {
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: var(--accent-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.near-birds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.near-bird-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-light);
+  cursor: pointer;
+  text-align: right;
+  transition: transform 220ms var(--ease), border-color 220ms ease, background-color 220ms ease;
+}
+
+.near-bird-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(232, 166, 82, 0.55);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.near-bird-art {
+  width: 64px;
+  height: 56px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.near-bird-art svg { width: 100%; height: 100%; }
+
+/* Chapter 7: All 38 Birds Visual Grid */
+.all-birds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.cat-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-pill {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: var(--ink-light-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 7px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 200ms var(--ease);
+}
+
+.cat-pill:hover { border-color: rgba(255, 255, 255, 0.44); color: var(--ink-light); }
+.cat-pill.active { background: var(--ink-light); color: #09131E; border-color: transparent; }
+
+.birds-search { width: min(260px, 100%); }
+
+.birds-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 16px;
+}
+
+.bird-grid-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink-light);
+  cursor: pointer;
+  text-align: right;
+  transition: transform 260ms var(--ease), border-color 220ms ease, background-color 220ms ease;
+}
+
+.bird-grid-item:hover {
+  transform: translateY(-5px);
+  border-color: rgba(232, 166, 82, 0.55);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.bird-grid-art {
+  height: 126px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.bird-grid-art svg {
+  width: 100%;
+  height: 100%;
+  max-width: 160px;
+  transition: transform 280ms var(--ease);
+}
+
+.bird-grid-item:hover .bird-grid-art svg { transform: scale(1.07); }
+
+.bird-grid-name {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.bird-grid-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--ink-light-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nb-dot {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+
+/* ==========================================================================
+   Shared Side Panels (Bird Detail Panel + Notebook Panel)
+   ========================================================================== */
+.panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  background: rgba(5, 11, 20, 0.6);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms var(--ease);
+}
+
+.panel-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.side-panel {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(460px, 94vw);
+  z-index: 260;
+  background: #0E1927;
+  color: var(--ink-light);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(-105%, 0, 0);
+  transition: transform 360ms var(--ease);
+  will-change: transform;
+}
+
+.side-panel.open { transform: translate3d(0, 0, 0); }
+
+.side-panel-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 26px;
+}
+
+.side-panel-foot {
+  padding: 16px 26px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  gap: 10px;
+}
+
+.panel-primary-btn {
+  flex: 1;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  color: #091526;
+  font-size: 0.94rem;
+  font-weight: 700;
+  padding: 12px 18px;
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.panel-primary-btn:hover { opacity: 0.9; }
+
+.panel-ghost-btn {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-light);
+  font-size: 0.9rem;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.bp-art-stage {
+  height: 195px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 16px;
+}
+
+.bp-art-stage svg { width: 100%; height: 100%; max-width: 240px; }
+
+.bp-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bp-metric small { display: block; font-size: 0.74rem; color: var(--ink-light-muted); }
+.bp-metric strong { font-size: 0.96rem; font-variant-numeric: tabular-nums; }
+
+/* Human vs Bird Wingspan Visual Scale */
+.human-scale-box {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.human-scale-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 8px;
+}
+
+.bp-months {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.bp-m {
+  text-align: center;
+  font-size: 0.68rem;
+  padding: 5px 1px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(247, 245, 240, 0.36);
+}
+
+.bp-m.on {
+  background: var(--accent-amber);
+  color: #091526;
+  font-weight: 700;
+}
+
+/* Notebook Panel Internals */
+.nb-panel-head {
+  padding: 20px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nb-panel-head h2 { font-size: 1.35rem; font-weight: 700; }
+.nb-panel-sub { font-size: 0.82rem; font-weight: 300; color: var(--ink-light-muted); }
+
+.nb-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: var(--ink-light);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.nb-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 18px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink-light);
+  cursor: pointer;
+  text-align: right;
+}
+
+.nb-row:hover { background: rgba(255, 255, 255, 0.06); }
+.nb-row.stamped { border-color: rgba(232, 166, 82, 0.5); background: rgba(232, 166, 82, 0.12); }
+.nb-row-name { font-weight: 700; font-size: 0.94rem; }
+.nb-row-status { font-size: 0.78rem; font-weight: 300; opacity: 0.75; }
+
+/* ==========================================================================
+   Dedicated Mobile Design: Full-Screen Visual + Short Text at Bottom
+   ========================================================================== */
+@media (max-width: 900px) {
+  .nav-chapters { display: none; }
+  .near-stage { grid-template-columns: 1fr; }
+  .near-map-col { position: static; max-width: 340px; margin: 0 auto; }
+}
+
+@media (max-width: 768px) {
+  .top-nav {
+    padding-top: env(safe-area-inset-top);
+    height: calc(var(--nav-h) + env(safe-area-inset-top));
+  }
+  .top-nav-inner { padding: 0 16px; }
+  .nav-brand { font-size: 0.98rem; }
+  .nav-notebook-btn { min-height: 36px; padding: 6px 13px; }
+
+  .story-caption-layer::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 42vh;
+    background: linear-gradient(180deg, transparent 0%, rgba(9, 21, 38, 0.86) 72%, rgba(9, 21, 38, 0.96) 100%);
+    pointer-events: none;
+  }
+
+  .story-caption-light::after {
+    background: linear-gradient(180deg, transparent 0%, rgba(235, 228, 214, 0.88) 65%, rgba(235, 228, 214, 0.98) 100%);
+  }
+
+  .story-caption {
+    top: auto;
+    bottom: calc(28px + env(safe-area-inset-bottom));
+    right: 22px;
+    left: 22px;
+    width: auto;
+    z-index: 2;
+    transform: translate3d(0, 18px, 0);
+  }
+
+  .story-caption.is-active { transform: translate3d(0, 0, 0); }
+  .display-chapter { font-size: clamp(1.85rem, 8.2vw, 2.55rem); }
+  .story-caption .caption-line { font-size: 1rem; margin-top: 8px; }
+
+  .year-hud { padding: calc(68px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); }
+  .year-species-strip { gap: 8px; }
+  .year-species-item { padding: 6px 12px 6px 6px; font-size: 0.86rem; min-height: 42px; }
+  .year-month-rail { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .ym-tick { min-height: 36px; font-size: 0.78rem; }
+
+  .season-switch { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .season-tab { padding: 10px 6px; font-size: 0.88rem; min-height: 44px; text-align: center; }
+  .cat-pill { min-height: 40px; padding: 8px 13px; }
+  .near-birds-grid { grid-template-columns: 1fr; }
+  .birds-visual-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .side-panel-foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+/* ==========================================================================
+   Reduced Motion: Clean Static Full-Bleed Scenes
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .chapter-track, .step-triggers { display: none; }
+  .chapter-stage { position: relative; }
+  .story-caption[data-caption="2-2"],
+  .story-caption[data-caption="3-2"],
+  .story-caption[data-caption="4-2"] {
+    opacity: 1;
+    transform: translate3d(0, -50%, 0);
+  }
+  .scroll-hint { display: none; }
+}

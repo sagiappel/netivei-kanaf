@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#091526" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>נתיבי כנף — חצי מיליארד כנפיים מעל ישראל</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Thin Minimal Auto-Hiding Navbar -->
+  <header class="top-nav" id="top-nav">
+    <div class="top-nav-inner">
+      <a href="#chapter-1" class="nav-brand">נתיבי כנף</a>
+
+      <nav class="nav-chapters" aria-label="פרקי הסיפור">
+        <a href="#chapter-1" class="nav-ch active" data-ch="1">פתיחה</a>
+        <a href="#chapter-2" class="nav-ch" data-ch="2">המסע</a>
+        <a href="#chapter-3" class="nav-ch" data-ch="3">למה כאן</a>
+        <a href="#chapter-4" class="nav-ch" data-ch="4">תעופה</a>
+        <a href="#chapter-5" class="nav-ch" data-ch="5">שנה בשמיים</a>
+        <a href="#chapter-6" class="nav-ch" data-ch="6">לידך</a>
+        <a href="#chapter-7" class="nav-ch" data-ch="7">38 מינים</a>
+      </nav>
+
+      <button class="nav-notebook-btn" id="open-notebook" aria-label="פתיחת פנקס השדה">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+        </svg>
+        <span>פנקס</span>
+        <span class="nav-nb-count" id="nav-nb-count">0/38</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         CHAPTER 1: OPENING — Dawn Sky, Flying Flock, Opening into the Globe
+         ==================================================================== -->
+    <section class="story-chapter chapter-opening" id="chapter-1" aria-label="פתיחה">
+      <div class="chapter-stage">
+        <canvas id="sky-canvas" class="stage-canvas"></canvas>
+
+        <div class="opening-title-wrap" id="opening-title-wrap">
+          <h1 class="display-giant">חצי מיליארד כנפיים</h1>
+          <p class="caption-line">פעמיים בשנה חוצים שמי ישראל בין שלוש יבשות.</p>
+        </div>
+
+        <div class="scroll-hint" id="scroll-hint" aria-hidden="true">
+          <span>גללו למטה</span>
+          <span class="scroll-hint-bar"></span>
+        </div>
+      </div>
+
+      <div class="chapter-track" style="height: 220vh;" aria-hidden="true"></div>
+    </section>
+
+    <!-- ====================================================================
+         CHAPTER 2: THE JOURNEY — 3D Globe Rotates, Draws Routes, Zooms to Israel
+         ==================================================================== -->
+    <section class="story-chapter chapter-journey" id="chapter-2" aria-label="המסע">
+      <div class="chapter-stage">
+        <canvas id="journey-globe-canvas" class="stage-canvas"></canvas>
+
+        <div class="story-caption-layer" aria-live="polite">
+          <div class="story-caption" data-caption="2-0">
+            <h2 class="display-chapter">מאירופה ומסיביר</h2>
+            <p class="caption-line">להקות ענק יוצאות דרומה לפני שהחורף מקפיא את הצפון.</p>
+          </div>
+          <div class="story-caption" data-caption="2-1">
+            <h2 class="display-chapter">עד קצה אפריקה</h2>
+            <p class="caption-line">מסע של עד עשרת אלפים קילומטרים בכל כיוון.</p>
+          </div>
+          <div class="story-caption" data-caption="2-2">
+            <h2 class="display-chapter">וכל הנתיבים נפגשים כאן</h2>
+            <p class="caption-line">רצועת יבשה צרה אחת מחברת שלוש יבשות.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-triggers" aria-hidden="true">
+        <div class="step-trigger" data-step="2-0"></div>
+        <div class="step-trigger" data-step="2-1"></div>
+        <div class="step-trigger" data-step="2-2"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CHAPTER 3: WHY HERE — Regional Map, Sea Barrier, Desert Barrier, Corridor
+         ==================================================================== -->
+    <section class="story-chapter chapter-corridor" id="chapter-3" aria-label="למה דווקא כאן">
+      <div class="chapter-stage">
+        <canvas id="corridor-canvas" class="stage-canvas"></canvas>
+
+        <div class="story-caption-layer story-caption-light" aria-live="polite">
+          <div class="story-caption" data-caption="3-0">
+            <h2 class="display-chapter">הים חוסם ממערב</h2>
+            <p class="caption-line">מעל המים הפתוחים אין זרמי אוויר חמים לדאייה.</p>
+          </div>
+          <div class="story-caption" data-caption="3-1">
+            <h2 class="display-chapter">המדבר חוסם ממזרח</h2>
+            <p class="caption-line">שממה צחיחה עם מעט מאוד מים ומזון.</p>
+          </div>
+          <div class="story-caption" data-caption="3-2">
+            <h2 class="display-chapter">מסדרון צר אחד</h2>
+            <p class="caption-line">חצי מיליארד ציפורים נדחסות מעל שמי ישראל בכל עונה.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-triggers" aria-hidden="true">
+        <div class="step-trigger" data-step="3-0"></div>
+        <div class="step-trigger" data-step="3-1"></div>
+        <div class="step-trigger" data-step="3-2"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CHAPTER 4: HOW THEY FLY — Side-View Thermal Climb + Altitude Meter + Glide
+         ==================================================================== -->
+    <section class="story-chapter chapter-flight" id="chapter-4" aria-label="איך הן עפות">
+      <div class="chapter-stage">
+        <canvas id="flight-canvas" class="stage-canvas"></canvas>
+
+        <div class="story-caption-layer story-caption-light" aria-live="polite">
+          <div class="story-caption" data-caption="4-0">
+            <h2 class="display-chapter">אוויר חם עולה</h2>
+            <p class="caption-line">השמש מחממת את הקרקע ויוצרת עמוד אוויר עולה.</p>
+          </div>
+          <div class="story-caption" data-caption="4-1">
+            <h2 class="display-chapter">מעגלים אל הגובה</h2>
+            <p class="caption-line">העוף מטפס בספירלה ללא נפנוף כנפיים.</p>
+          </div>
+          <div class="story-caption" data-caption="4-2">
+            <h2 class="display-chapter">גלישה למרחק</h2>
+            <p class="caption-line">מגובה אלפיים מטר הוא גולש קילומטרים בלי מאמץ.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-triggers" aria-hidden="true">
+        <div class="step-trigger" data-step="4-0"></div>
+        <div class="step-trigger" data-step="4-1"></div>
+        <div class="step-trigger" data-step="4-2"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CHAPTER 5: A YEAR IN THE SKY — Scroll Through All 12 Months
+         ==================================================================== -->
+    <section class="story-chapter chapter-year" id="chapter-5" aria-label="שנה בשמיים">
+      <div class="chapter-stage">
+        <canvas id="year-canvas" class="stage-canvas"></canvas>
+
+        <!-- Minimal HUD Overlay for Active Month & Main Species -->
+        <div class="year-hud">
+          <div class="year-headline-block">
+            <div class="year-direction-line" id="year-direction-line"></div>
+            <h2 class="display-year-month" id="year-month-name">ינואר</h2>
+            <p class="caption-line" id="year-month-caption"></p>
+          </div>
+
+          <!-- Active Month's Key Species (Clickable -> Bird Panel) -->
+          <div class="year-species-strip" id="year-species-strip"></div>
+
+          <!-- Minimal 12-Month Progress Rail -->
+          <div class="year-month-rail" id="year-month-rail" aria-label="ציר 12 חודשים"></div>
+        </div>
+      </div>
+
+      <!-- 12 Scroll Track Segments for Smooth Month-by-Month Scrubbing -->
+      <div class="chapter-track year-track" style="height: 520vh;" aria-hidden="true"></div>
+    </section>
+
+    <!-- ====================================================================
+         CHAPTER 6: BIRDS NEAR YOU — Clear Large Map + Season Selector
+         ==================================================================== -->
+    <section class="interactive-chapter chapter-near" id="chapter-6" aria-label="ציפורים לידך">
+      <div class="chapter-inner">
+        <div class="chapter-head-minimal">
+          <h2 class="display-chapter">ציפורים לידך</h2>
+          <p class="caption-line">בחרו אזור במפה ועונה כדי לראות אילו מינים נמצאים שם.</p>
+        </div>
+
+        <div class="near-controls">
+          <div class="season-switch" id="near-season-switch" role="tablist" aria-label="בחירת עונה">
+            <button class="season-tab active" data-season="autumn">סתיו</button>
+            <button class="season-tab" data-season="winter">חורף</button>
+            <button class="season-tab" data-season="spring">אביב</button>
+            <button class="season-tab" data-season="summer">קיץ</button>
+          </div>
+
+          <div class="near-search-wrap">
+            <input type="text" id="near-location-input" class="minimal-input" placeholder="או הקלידו עיר או שמורה בארץ..." autocomplete="off" />
+            <div class="near-autocomplete" id="near-autocomplete"></div>
+          </div>
+        </div>
+
+        <div class="near-stage">
+          <!-- Large Clear Interactive Israel Map -->
+          <div class="near-map-col">
+            <svg class="near-israel-svg" viewBox="0 0 320 600" aria-label="מפת ישראל לבחירת אזור">
+              <defs>
+                <linearGradient id="nearLandGrad" x1="0%" y1="0%" x2="20%" y2="100%">
+                  <stop offset="0%" stop-color="#27473D"/>
+                  <stop offset="48%" stop-color="#354C42"/>
+                  <stop offset="100%" stop-color="#5B4C38"/>
+                </linearGradient>
+              </defs>
+              <rect width="320" height="600" fill="transparent"/>
+              <!-- Mediterranean label -->
+              <text x="54" y="210" fill="rgba(164, 206, 232, 0.42)" font-size="12" font-weight="300" transform="rotate(-76 54 210)">הים התיכון</text>
+
+              <!-- Clear Israel Silhouette -->
+              <path d="M190 26 L236 28 L248 58 L240 106 L224 132 L220 190 L214 244 L208 304 L200 368 L188 436 L172 510 L160 572 L150 568 L132 490 L106 416 L86 346 L96 298 L108 250 L118 196 L122 150 L134 110 L156 74 L174 48 Z"
+                    fill="url(#nearLandGrad)" stroke="rgba(247, 245, 240, 0.22)" stroke-width="1.4" stroke-linejoin="round"/>
+
+              <!-- Kinneret & Dead Sea -->
+              <ellipse cx="212" cy="108" rx="7.5" ry="13" fill="#4B89B0" opacity="0.88"/>
+              <path d="M204 260 C213 260, 216 296, 210 328 C203 330, 198 312, 200 280 Z" fill="#4B89B0" opacity="0.88"/>
+
+              <!-- Subtle Rift Axis -->
+              <path d="M218 20 Q220 160 208 288 T166 560" fill="none" stroke="#E8A652" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.4"/>
+
+              <!-- 9 Large Clear Clickable Region Pins (with generous invisible touch hit targets) -->
+              <g id="near-map-pins">
+                <g class="near-pin active" data-region="hula" transform="translate(210, 56)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#E8A652" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">עמק החולה</text>
+                </g>
+                <g class="near-pin" data-region="golan" transform="translate(242, 92)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">הגולן</text>
+                </g>
+                <g class="near-pin" data-region="carmel" transform="translate(140, 134)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">הכרמל</text>
+                </g>
+                <g class="near-pin" data-region="beit-shean" transform="translate(208, 166)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">בית שאן</text>
+                </g>
+                <g class="near-pin" data-region="coast" transform="translate(114, 218)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">מישור החוף</text>
+                </g>
+                <g class="near-pin" data-region="jerusalem" transform="translate(168, 258)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">ירושלים</text>
+                </g>
+                <g class="near-pin" data-region="judean-desert" transform="translate(198, 312)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">עין גדי</text>
+                </g>
+                <g class="near-pin" data-region="negev" transform="translate(142, 404)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">הנגב ורמון</text>
+                </g>
+                <g class="near-pin" data-region="eilat" transform="translate(160, 554)">
+                  <circle r="22" fill="transparent"/>
+                  <circle class="np-ring" r="14" fill="none" stroke="#E8A652" stroke-width="1.8"/>
+                  <circle class="np-dot" r="6.5" fill="#F7F5F0" stroke="#0D1B2A" stroke-width="2"/>
+                  <text class="np-label" x="0" y="-13" text-anchor="middle">אילת והערבה</text>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Matching Birds Stream -->
+          <div class="near-results-col">
+            <div class="near-results-head">
+              <h3 id="near-region-title">עמק החולה והגליל העליון · סתיו</h3>
+              <span id="near-region-count" class="near-count-num"></span>
+            </div>
+            <div class="near-birds-grid" id="near-birds-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CHAPTER 7: ALL 38 BIRDS — Visual Grid with Search & Filters
+         ==================================================================== -->
+    <section class="interactive-chapter chapter-all-birds" id="chapter-7" aria-label="כל 38 הציפורים">
+      <div class="chapter-inner">
+        <div class="chapter-head-minimal">
+          <h2 class="display-chapter">כל 38 הציפורים</h2>
+          <p class="caption-line">לחצו על כל מין לצפייה בפרטים, מוטת כנפיים מול אדם והוספה לפנקס.</p>
+        </div>
+
+        <div class="all-birds-toolbar">
+          <div class="cat-filter-row" id="cat-filter-row"></div>
+          <input type="search" id="birds-search-input" class="minimal-input birds-search" placeholder="חיפוש לפי שם..." />
+        </div>
+
+        <div class="birds-visual-grid" id="birds-visual-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bird Detail Side Panel (Wingspan vs Human + Add to Notebook) -->
+  <div class="panel-backdrop" id="bird-backdrop" aria-hidden="true"></div>
+  <aside class="side-panel bird-detail-panel" id="bird-panel" role="dialog" aria-modal="true" aria-labelledby="bird-panel-title">
+    <div class="side-panel-scroll" id="bird-panel-body"></div>
+    <div class="side-panel-foot">
+      <button class="panel-primary-btn" id="bird-panel-nb-btn">הוסף לפנקס שלי</button>
+      <button class="panel-ghost-btn" id="close-bird-panel">סגירה</button>
+    </div>
+  </aside>
+
+  <!-- Side-Panel Field Notebook (Opens from Navbar) -->
+  <div class="panel-backdrop" id="notebook-backdrop" aria-hidden="true"></div>
+  <aside class="side-panel notebook-panel" id="notebook-panel" role="dialog" aria-modal="true" aria-labelledby="nb-panel-title">
+    <div class="nb-panel-head">
+      <div>
+        <h2 id="nb-panel-title">פנקס השדה שלי</h2>
+        <span class="nb-panel-sub" id="nb-panel-sub">0 מתוך 38 מינים סומנו</span>
+      </div>
+      <button class="nb-close-btn" id="close-notebook" aria-label="סגירת הפנקס">✕</button>
+    </div>
+    <div class="nb-panel-list" id="nb-panel-list"></div>
+  </aside>
+
+  <!-- Local GSAP + ScrollTrigger + Verified Data + Bird Art + Globe -->
+  <script src="vendor/gsap.min.js"></script>
+  <script src="vendor/ScrollTrigger.min.js"></script>
+  <script src="data.js"></script>
+  <script src="bird-art.js"></script>
+  <script src="globe.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
