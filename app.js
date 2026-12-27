@@ -717,22 +717,22 @@
       ctx.quadraticCurveTo(w * 0.82, groundY + 26, w, groundY + 6);
       ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
 
-      // 3. Soft Organic Rising Warm-Air Thermal Column (feathered horizontally, no hard edges!)
+      // 3. Buttery-Smooth Rising Warm-Air Thermal Column (single soft elliptical gradient, zero banding!)
       const thermIntensity = Math.min(1, Math.max(0.25, p * 2.4));
       ctx.save();
-      const colH = groundY - (topY - 30);
-      for (let band = 0; band < 18; band++) {
-        const u = band / 18;
-        const y = groundY - u * colH;
-        const halfW = 54 + u * 54;
-        const hGrad = ctx.createLinearGradient(thermX - halfW, y, thermX + halfW, y);
-        const alpha = Math.sin(u * Math.PI * 0.92 + 0.15) * 0.22 * thermIntensity;
-        hGrad.addColorStop(0, 'rgba(204, 90, 51, 0)');
-        hGrad.addColorStop(0.5, `rgba(214, 114, 58, ${alpha.toFixed(3)})`);
-        hGrad.addColorStop(1, 'rgba(204, 90, 51, 0)');
-        ctx.fillStyle = hGrad;
-        ctx.fillRect(thermX - halfW, y - colH / 16, halfW * 2, colH / 14);
-      }
+      const colMidY = (groundY + topY) * 0.52;
+      const colRy = (groundY - topY) * 0.58;
+      const colRx = isMob ? 74 : 112;
+      ctx.translate(thermX, colMidY);
+      ctx.scale(1, colRy / colRx);
+      const colGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, colRx);
+      colGrad.addColorStop(0, `rgba(218, 118, 56, ${(0.28 * thermIntensity).toFixed(3)})`);
+      colGrad.addColorStop(0.55, `rgba(232, 166, 82, ${(0.12 * thermIntensity).toFixed(3)})`);
+      colGrad.addColorStop(1, 'rgba(232, 166, 82, 0)');
+      ctx.fillStyle = colGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, colRx, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
 
       // Rising convection wave ribbons & warm-air upward strokes
