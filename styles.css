@@ -663,57 +663,52 @@ button, input { font-family: inherit; }
 }
 
 /* ==========================================================================
-   Fixed Bottom-Center Round "Next" Presentation Button
+   Fixed Bottom-Center Minimal "Next" Chevron Button
    ========================================================================== */
 .next-stop-btn {
   position: fixed;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(14px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translate3d(-50%, 0, 0);
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(247, 245, 240, 0.28);
-  background: rgba(9, 21, 38, 0.56);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: var(--ink-light);
+  border: none;
+  background: transparent;
+  color: rgba(247, 245, 240, 0.74);
   display: grid;
   place-items: center;
   cursor: pointer;
   z-index: 180;
-  box-shadow: 0 8px 26px rgba(5, 11, 20, 0.28);
-  transition: opacity 280ms var(--ease), transform 280ms var(--ease), background-color 280ms ease, border-color 280ms ease, color 280ms ease;
+  filter: drop-shadow(0 1px 6px rgba(5, 11, 20, 0.45));
+  transition: opacity 280ms var(--ease), transform 280ms var(--ease), color 240ms ease;
   will-change: transform, opacity;
 }
 
 .next-stop-btn:hover {
-  border-color: var(--accent-amber);
   color: var(--accent-amber);
-  transform: translate3d(-50%, -2px, 0);
+  transform: translate3d(-50%, 3px, 0);
 }
 
 .next-stop-btn:focus-visible {
   outline: 2px solid var(--accent-amber);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .next-stop-btn.on-light {
-  background: rgba(235, 228, 214, 0.78);
-  border-color: rgba(20, 28, 33, 0.26);
-  color: var(--ink-dark);
-  box-shadow: 0 8px 24px rgba(20, 28, 33, 0.14);
+  color: rgba(20, 28, 33, 0.62);
+  filter: drop-shadow(0 1px 4px rgba(255, 255, 255, 0.6));
 }
 
 .next-stop-btn.on-light:hover {
-  border-color: var(--accent-terracotta);
   color: var(--accent-terracotta);
 }
 
 .next-stop-btn.is-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(-50%, 16px, 0);
+  transform: translate3d(-50%, 14px, 0);
 }
 
 /* ==========================================================================
