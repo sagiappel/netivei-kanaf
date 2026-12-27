@@ -26,6 +26,7 @@
         <a href="#chapter-5" class="nav-ch" data-ch="5">שנה בשמיים</a>
         <a href="#chapter-6" class="nav-ch" data-ch="6">לידך</a>
         <a href="#chapter-7" class="nav-ch" data-ch="7">38 מינים</a>
+        <a href="#chapter-8" class="nav-ch" data-ch="8" dir="ltr">Through My Lens</a>
       </nav>
 
       <button class="nav-notebook-btn" id="open-notebook" aria-label="פתיחת פנקס השדה">
@@ -315,6 +316,42 @@
         <div class="birds-visual-grid" id="birds-visual-grid"></div>
       </div>
     </section>
+
+    <!-- ====================================================================
+         CHAPTER 8: THROUGH MY LENS — Editorial Photography Gallery
+         ==================================================================== -->
+    <section class="interactive-chapter chapter-lens" id="chapter-8" aria-label="Through My Lens">
+      <div class="lens-inner">
+        <div class="lens-header">
+          <div>
+            <h2 class="display-chapter lens-title" dir="ltr">Through My Lens</h2>
+            <p class="caption-line lens-subtitle" id="lens-subtitle">© Sagi Appelbaum</p>
+          </div>
+          <span class="lens-count-status" id="lens-count-status"></span>
+        </div>
+
+        <div class="lens-filter-bar" role="region" aria-label="סינון צילומים">
+          <select id="lens-filter-location" class="lens-select" aria-label="סינון לפי מיקום">
+            <option value="">כל המיקומים</option>
+          </select>
+          <select id="lens-filter-species" class="lens-select" aria-label="סינון לפי מין">
+            <option value="">כל המינים</option>
+          </select>
+          <select id="lens-filter-year" class="lens-select" aria-label="סינון לפי שנה">
+            <option value="">כל השנים</option>
+          </select>
+          <input type="search" id="lens-filter-search" class="lens-search-input" placeholder="חיפוש מין, שם מדעי או מיקום..." aria-label="חיפוש צילומים" />
+          <button type="button" id="lens-filter-reset" class="lens-reset-btn" disabled>איפוס סינון</button>
+        </div>
+
+        <div class="lens-groups" id="lens-groups"></div>
+
+        <div class="lens-empty-state hidden" id="lens-empty-state">
+          <p class="lens-empty-title">לא נמצאו צילומים התואמים לסינון שנבחר.</p>
+          <button type="button" class="lens-empty-btn" id="lens-empty-reset">איפוס כל המסננים</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Fixed Bottom-Center Next-Stop Presentation Button -->
@@ -348,13 +385,47 @@
     <div class="nb-panel-list" id="nb-panel-list"></div>
   </aside>
 
-  <!-- Local GSAP + ScrollTrigger + Verified Data + Bird Art + Globe -->
+  <!-- Fullscreen Photo Lightbox -->
+  <div class="lens-lightbox" id="lens-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="תצוגת צילום במסך מלא">
+    <div class="lb-topbar">
+      <span class="lb-counter" id="lb-counter"></span>
+      <button type="button" class="lb-close-btn" id="lb-close" aria-label="סגירת תצוגה">✕</button>
+    </div>
+
+    <div class="lb-stage" id="lb-stage">
+      <button type="button" class="lb-nav-btn lb-prev" id="lb-prev" aria-label="הצילום הקודם">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <img class="lb-img" id="lb-img" alt="" />
+      <button type="button" class="lb-nav-btn lb-next" id="lb-next" aria-label="הצילום הבא">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+    </div>
+
+    <div class="lb-footer">
+      <div class="lb-info">
+        <div class="lb-title-row">
+          <strong class="lb-title" id="lb-title"></strong>
+          <span class="lb-sci" id="lb-sci" dir="ltr"></span>
+          <button type="button" class="lb-guide-btn hidden" id="lb-guide-btn">לכרטיס המין במדריך</button>
+        </div>
+        <div class="lb-meta-row">
+          <span class="lb-meta" id="lb-meta"></span>
+          <span class="lb-credit" id="lb-credit" dir="ltr"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local GSAP + ScrollTrigger + Verified Data + Bird Art + Globe + Photography -->
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="data.js"></script>
   <script src="bird-art.js"></script>
   <script src="year-birds.js"></script>
   <script src="globe.js"></script>
+  <script src="gallery-data.js"></script>
+  <script src="gallery.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

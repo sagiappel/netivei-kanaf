@@ -46,7 +46,7 @@
   function setupNavbar() {
     const nav = document.getElementById('top-nav');
     const chLinks = Array.from(document.querySelectorAll('.nav-ch'));
-    const chapters = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ n, el: document.getElementById(`chapter-${n}`) }));
+    const chapters = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ n, el: document.getElementById(`chapter-${n}`) }));
     let lastY = window.scrollY;
 
     window.addEventListener('scroll', () => {
@@ -107,7 +107,13 @@
     document.getElementById('open-notebook').addEventListener('click', open);
     document.getElementById('close-notebook').addEventListener('click', close);
     backdrop.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); closeBirdPanel(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (window.GalleryApp && window.GalleryApp.isLightboxOpen()) return;
+        close();
+        closeBirdPanel();
+      }
+    });
 
     notebookListeners.push(render);
     render();
@@ -200,7 +206,39 @@
         <div style="color:var(--accent-amber); font-weight:700; margin-bottom:4px;">עובדה מאומתת</div>
         <div>${b.factHe}</div>
       </div>
+
+      ${(() => {
+        const spPhotos = window.GalleryApp ? window.GalleryApp.getPhotosForSpecies(birdId) : [];
+        if (!spPhotos.length) return '';
+        const fmt = window.GalleryApp.formatDateHe;
+        return `
+          <div class="bp-photos-section">
+            <div class="bp-photos-head">
+              <span class="bp-photos-title">צילומים (${spPhotos.length})</span>
+              <span class="bp-photos-credit" dir="ltr">© Sagi Appelbaum</span>
+            </div>
+            <div class="bp-photos-grid ${spPhotos.length === 1 ? 'single' : ''}">
+              ${spPhotos.map((p, idx) => `
+                <button type="button" class="bp-photo-btn" data-bp-photo-idx="${idx}" aria-label="פתיחת צילום ${b.nameHe} במסך מלא">
+                  <img src="${p.thumb}" alt="${b.nameHe}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async" />
+                  <span class="bp-photo-meta">${[p.location, fmt(p.dateTaken)].filter(Boolean).join(' · ')}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      })()}
     `;
+
+    const bpBody = document.getElementById('bird-panel-body');
+    const spPhotos = window.GalleryApp ? window.GalleryApp.getPhotosForSpecies(birdId) : [];
+    if (spPhotos.length) {
+      bpBody.querySelectorAll('[data-bp-photo-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          window.GalleryApp.openLightbox(spPhotos, Number(btn.dataset.bpPhotoIdx));
+        });
+      });
+    }
 
     document.getElementById('bird-panel-nb-btn').textContent = on ? 'בפנקס שלי (לחצו להסרה)' : 'הוסף לפנקס שלי';
   }
@@ -1408,16 +1446,23 @@
       });
 
       grid.innerHTML = list
-        .map((b) => `
+        .map((b) => {
+          const spCount = window.GalleryApp ? window.GalleryApp.getPhotosForSpecies(b.id).length : 0;
+          const camBadge = spCount > 0
+            ? `<span class="bird-cam-badge" title="${spCount} צילומים" aria-label="כולל צילומים"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></span>`
+            : '';
+          return `
           <button class="bird-grid-item" data-open-bird="${b.id}">
             ${isStamped(b.id) ? '<span class="nb-dot" title="בפנקס שלי"></span>' : ''}
+            ${camBadge}
             <span class="bird-grid-art">${window.getBirdArtHTML(b, 'minimal')}</span>
             <span class="bird-grid-name">${b.nameHe}</span>
             <span class="bird-grid-meta">
               <span>${b.wingspanAvgCm} ס״מ</span>
               <span>${b.maxMigrationKm ? 'נודד' : 'יציב'}</span>
             </span>
-          </button>`)
+          </button>`;
+        })
         .join('');
 
       grid.querySelectorAll('[data-open-bird]').forEach((btn) => {
@@ -1544,9 +1589,13 @@
       const ch6El = document.getElementById('chapter-6');
       if (ch6El) push('ch6-near', ch6El.offsetTop);
 
-      // 7. Chapter 7 — All 38 Birds (End of story)
+      // 7. Chapter 7 — All 38 Birds
       const ch7El = document.getElementById('chapter-7');
       if (ch7El) push('ch7-all', ch7El.offsetTop);
+
+      // 8. Chapter 8 — Through My Lens (End of story)
+      const ch8El = document.getElementById('chapter-8');
+      if (ch8El) push('ch8-lens', ch8El.offsetTop);
 
       // Ensure strictly ascending order with clean minimum separation
       stops = list
@@ -1634,9 +1683,12 @@
     function updateVisibility() {
       const birdOpen = document.getElementById('bird-panel').classList.contains('open');
       const nbOpen = document.getElementById('notebook-panel').classList.contains('open');
+      const lbOpen = window.GalleryApp ? window.GalleryApp.isLightboxOpen() : false;
+      const ch8El = document.getElementById('chapter-8');
+      const atLens = ch8El ? ch8El.getBoundingClientRect().top <= window.innerHeight * 0.35 : false;
       const lastY = stops.length ? stops[stops.length - 1].y : getDocMaxY();
-      const atEnd = window.scrollY >= lastY - 36 || (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40);
-      const hide = birdOpen || nbOpen || atEnd;
+      const atEnd = atLens || window.scrollY >= lastY - 36 || (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40);
+      const hide = birdOpen || nbOpen || lbOpen || atEnd;
 
       btn.classList.toggle('is-hidden', hide);
       btn.setAttribute('aria-hidden', String(hide));
@@ -1706,6 +1758,12 @@
     setupChapter4();
     setupChapter5();
     setupChapter6();
+    if (window.GalleryApp) {
+      window.GalleryApp.init({
+        openBirdPanel,
+        onLightboxToggle: () => notifyPanelChange(),
+      });
+    }
     setupChapter7();
     setupCenterStepTriggers();
     setupNextStopButton();
