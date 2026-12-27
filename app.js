@@ -21,7 +21,14 @@
   try { stamped = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { stamped = {}; }
 
   let openBirdId = null;
+  let ch5ScrollTrigger = null;
+  const stepTriggersByKey = {};
   const notebookListeners = [];
+  const panelVisibilityListeners = [];
+
+  function notifyPanelChange() {
+    panelVisibilityListeners.forEach((fn) => fn());
+  }
 
   function isStamped(id) { return Boolean(stamped[id]); }
 
@@ -55,7 +62,10 @@
       chLinks.forEach((a) => a.classList.toggle('active', Number(a.dataset.ch) === active));
 
       // Chapters 3 & 4 are sunlit warm daylight; all others are dawn/orbital/dusk/night
-      nav.classList.toggle('on-light', active === 3 || active === 4);
+      const isLight = active === 3 || active === 4;
+      nav.classList.toggle('on-light', isLight);
+      const nextBtn = document.getElementById('next-stop-btn');
+      if (nextBtn) nextBtn.classList.toggle('on-light', isLight);
     }, { passive: true });
   }
 
@@ -91,8 +101,8 @@
       });
     }
 
-    function open() { panel.classList.add('open'); backdrop.classList.add('open'); }
-    function close() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+    function open() { panel.classList.add('open'); backdrop.classList.add('open'); notifyPanelChange(); }
+    function close() { panel.classList.remove('open'); backdrop.classList.remove('open'); notifyPanelChange(); }
 
     document.getElementById('open-notebook').addEventListener('click', open);
     document.getElementById('close-notebook').addEventListener('click', close);
@@ -111,12 +121,14 @@
     renderBirdPanel(birdId);
     document.getElementById('bird-panel').classList.add('open');
     document.getElementById('bird-backdrop').classList.add('open');
+    notifyPanelChange();
   }
 
   function closeBirdPanel() {
     document.getElementById('bird-panel').classList.remove('open');
     document.getElementById('bird-backdrop').classList.remove('open');
     openBirdId = null;
+    notifyPanelChange();
   }
 
   function renderBirdPanel(birdId) {
@@ -1152,9 +1164,9 @@
             const halfW = targetPxW * 0.5;
             const halfH = Math.max(38, targetPxW * 0.28);
 
-            // Clamp label strictly inside safe corridor (never over top-right text or bottom month rail)
+            // Clamp label strictly inside safe corridor (never over top-right text, raised month rail, or Next button)
             const labelX = Math.max(58, Math.min(w - 58, cx));
-            const labelY = Math.min(h - 94, Math.max(h * 0.34, cy + halfH * 0.68));
+            const labelY = Math.min(h - 148, Math.max(h * 0.34, cy + halfH * 0.68));
             const labelAlpha = Math.max(0, 1 - Math.abs(travel) * 1.45);
 
             ctx.save();
@@ -1241,7 +1253,7 @@
 
     startLoop();
 
-    gsap.to(yearState, {
+    const ch5Tween = gsap.to(yearState, {
       monthFloat: 11,
       ease: 'none',
       scrollTrigger: {
@@ -1254,6 +1266,7 @@
         }
       }
     });
+    ch5ScrollTrigger = ch5Tween.scrollTrigger;
   }
 
   /* ========================================================================
@@ -1438,7 +1451,7 @@
       const stepKey = triggerEl.dataset.step;
       const prefix = stepKey.split('-')[0];
 
-      ScrollTrigger.create({
+      const st = ScrollTrigger.create({
         trigger: triggerEl,
         start: 'top center',
         end: 'bottom center',
@@ -1453,7 +1466,231 @@
           }
         }
       });
+      stepTriggersByKey[stepKey] = st;
     });
+  }
+
+  /* ========================================================================
+     Presentation "Next" Button — Smooth Real-Page Scroll Between Story Stops
+     - Never locks scroll, never calls preventDefault on scroll events
+     - Immediately cancels on wheel, touch, scrollbar drag, or scroll keys
+     ======================================================================== */
+  function setupNextStopButton() {
+    const btn = document.getElementById('next-stop-btn');
+    if (!btn) return;
+
+    let stops = [];
+    let animRaf = null;
+    let activeTargetIdx = -1;
+    let lastWrittenY = null;
+
+    function getDocMaxY() {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function clampY(y) {
+      return Math.max(0, Math.min(getDocMaxY(), Math.round(y)));
+    }
+
+    function stepPos(key, frac) {
+      const st = stepTriggersByKey[key];
+      if (st && typeof st.start === 'number' && typeof st.end === 'number') {
+        return clampY(st.start + (st.end - st.start) * frac);
+      }
+      const el = document.querySelector(`.step-trigger[data-step="${key}"]`);
+      if (!el) return null;
+      const rect = el.getBoundingClientRect();
+      const top = rect.top + window.scrollY;
+      return clampY(top - window.innerHeight * 0.5 + rect.height * frac);
+    }
+
+    function computeStops() {
+      const list = [];
+      const push = (id, y) => {
+        if (typeof y === 'number' && !Number.isNaN(y)) {
+          list.push({ id, y: clampY(y) });
+        }
+      };
+
+      // 1. Opening
+      push('ch1-open', 0);
+
+      // 2. Chapter 2 — The Journey (Europe/Siberia -> Africa -> Zoom to Israel)
+      push('2-0', stepPos('2-0', 0.55));
+      push('2-1', stepPos('2-1', 0.55));
+      push('2-2', stepPos('2-2', 0.78));
+
+      // 3. Chapter 3 — Why Here (Sea -> Desert -> Israel Corridor)
+      push('3-0', stepPos('3-0', 0.55));
+      push('3-1', stepPos('3-1', 0.55));
+      push('3-2', stepPos('3-2', 0.78));
+
+      // 4. Chapter 4 — How They Fly (Warm Air -> Thermal Spiral -> Long Glide)
+      push('4-0', stepPos('4-0', 0.50));
+      push('4-1', stepPos('4-1', 0.55));
+      push('4-2', stepPos('4-2', 0.80));
+
+      // 5. Chapter 5 — All 12 Months (Derived directly from ScrollTrigger start/end)
+      const ch5El = document.getElementById('chapter-5');
+      const ch5Start = ch5ScrollTrigger ? ch5ScrollTrigger.start : (ch5El ? ch5El.offsetTop : null);
+      const ch5End = ch5ScrollTrigger ? ch5ScrollTrigger.end : (ch5El ? ch5El.offsetTop + Math.max(0, ch5El.offsetHeight - window.innerHeight) : null);
+      if (ch5Start !== null && ch5End !== null) {
+        for (let m = 0; m < 12; m++) {
+          push(`5-m${m}`, ch5Start + (m / 11) * (ch5End - ch5Start));
+        }
+      }
+
+      // 6. Chapter 6 — Birds Near You
+      const ch6El = document.getElementById('chapter-6');
+      if (ch6El) push('ch6-near', ch6El.offsetTop);
+
+      // 7. Chapter 7 — All 38 Birds (End of story)
+      const ch7El = document.getElementById('chapter-7');
+      if (ch7El) push('ch7-all', ch7El.offsetTop);
+
+      // Ensure strictly ascending order with clean minimum separation
+      stops = list
+        .sort((a, b) => a.y - b.y)
+        .filter((s, idx, arr) => idx === 0 || s.y - arr[idx - 1].y > 16);
+
+      updateVisibility();
+    }
+
+    function cancelAutoScroll() {
+      if (animRaf) {
+        cancelAnimationFrame(animRaf);
+        animRaf = null;
+      }
+      activeTargetIdx = -1;
+      lastWrittenY = null;
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function scrollToStop(idx) {
+      if (idx < 0 || idx >= stops.length) return;
+      const targetY = stops[idx].y;
+
+      if (REDUCED_MOTION) {
+        cancelAutoScroll();
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        updateVisibility();
+        return;
+      }
+
+      if (animRaf) cancelAnimationFrame(animRaf);
+
+      activeTargetIdx = idx;
+      const startY = window.scrollY;
+      const dist = targetY - startY;
+      if (Math.abs(dist) < 4) {
+        cancelAutoScroll();
+        updateVisibility();
+        return;
+      }
+
+      // Duration: ~1.2s–2.5s depending on scroll distance so every animation reads clearly
+      const duration = Math.max(1200, Math.min(2500, 1200 + (Math.abs(dist) / 1450) * 950));
+      const startTime = performance.now();
+      lastWrittenY = startY;
+
+      function step(now) {
+        // Detect manual scrollbar drag or external scroll jump -> immediately yield to user!
+        if (lastWrittenY !== null && Math.abs(window.scrollY - lastWrittenY) > 10) {
+          cancelAutoScroll();
+          return;
+        }
+
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const nextY = startY + dist * easeInOutCubic(t);
+        lastWrittenY = nextY;
+        window.scrollTo({ top: nextY, behavior: 'instant' });
+
+        if (t < 1) {
+          animRaf = requestAnimationFrame(step);
+        } else {
+          cancelAutoScroll();
+          updateVisibility();
+        }
+      }
+
+      animRaf = requestAnimationFrame(step);
+    }
+
+    function findNextStopIndex() {
+      if (animRaf && activeTargetIdx >= 0) {
+        return Math.min(stops.length - 1, activeTargetIdx + 1);
+      }
+      const curY = window.scrollY;
+      for (let i = 0; i < stops.length; i++) {
+        if (stops[i].y > curY + 28) return i;
+      }
+      return -1;
+    }
+
+    function updateVisibility() {
+      const birdOpen = document.getElementById('bird-panel').classList.contains('open');
+      const nbOpen = document.getElementById('notebook-panel').classList.contains('open');
+      const lastY = stops.length ? stops[stops.length - 1].y : getDocMaxY();
+      const atEnd = window.scrollY >= lastY - 36 || (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40);
+      const hide = birdOpen || nbOpen || atEnd;
+
+      btn.classList.toggle('is-hidden', hide);
+      btn.setAttribute('aria-hidden', String(hide));
+      btn.tabIndex = hide ? -1 : 0;
+    }
+
+    // Native button click handles pointer, Enter, and Space cleanly!
+    btn.addEventListener('click', () => {
+      if (!stops.length) computeStops();
+      const nextIdx = findNextStopIndex();
+      if (nextIdx >= 0) scrollToStop(nextIdx);
+    });
+
+    // Immediate cancellation on ANY user scroll gesture (passive, ZERO preventDefault!)
+    window.addEventListener('wheel', cancelAutoScroll, { passive: true });
+    window.addEventListener('touchstart', cancelAutoScroll, { passive: true });
+    window.addEventListener('touchmove', cancelAutoScroll, { passive: true });
+
+    const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
+    window.addEventListener('keydown', (e) => {
+      if (!animRaf) return;
+      if (!SCROLL_KEYS.has(e.key)) return;
+      // Let Space/Enter on the Next button itself advance to the following stop!
+      if ((e.key === ' ' || e.key === 'Enter') && document.activeElement === btn) return;
+      cancelAutoScroll();
+    });
+
+    // Cancel if user clicks any navbar anchor or month rail tick
+    document.querySelectorAll('.nav-ch, .nav-brand, .ym-tick').forEach((el) => {
+      el.addEventListener('click', cancelAutoScroll);
+    });
+
+    window.addEventListener('scroll', updateVisibility, { passive: true });
+    window.addEventListener('resize', () => {
+      cancelAutoScroll();
+      computeStops();
+    });
+
+    if (window.ScrollTrigger) {
+      ScrollTrigger.addEventListener('refresh', computeStops);
+    }
+
+    panelVisibilityListeners.push(() => {
+      cancelAutoScroll();
+      updateVisibility();
+    });
+
+    computeStops();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+        else computeStops();
+      });
+    }
   }
 
   /* ========================================================================
@@ -1471,5 +1708,6 @@
     setupChapter6();
     setupChapter7();
     setupCenterStepTriggers();
+    setupNextStopButton();
   });
 })();
