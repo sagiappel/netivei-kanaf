@@ -30,46 +30,57 @@
     }
 
     if (mode === 'soar') {
-      // Mostly majestic soaring (~65% steady dihedral glide) + occasional slow deep beat
-      const cycle = ((phase * 0.42) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      if (cycle < Math.PI * 1.35) {
-        // Effortless thermal glide with subtle wind trim
-        const trim = Math.sin(cycle * 1.5) * 0.08;
-        return { wrist: -0.18 + trim, tip: -0.26 + trim, bodyBob: Math.sin(cycle) * 2.2, tucked: 0 };
-      }
-      const flapT = (cycle - Math.PI * 1.35) / (Math.PI * 0.65); // 0..1 single deep stroke
-      const s = Math.sin(flapT * Math.PI * 2);
-      const sLag = Math.sin(flapT * Math.PI * 2 - 0.45);
-      return { wrist: -0.15 + s * 0.85, tip: -0.18 + sLag * 0.92, bodyBob: -s * 4.2, tucked: 0 };
+      // Mostly majestic soaring (~60% steady glide) blended with C1-smooth raised-cosine deep beats
+      const c = ((phase * 0.38) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const u = clamp((c - Math.PI * 1.2) / (Math.PI * 0.8), 0, 1);
+      const env = Math.sin(u * Math.PI);
+      const env2 = env * env; // 0 value & 0 slope at both boundaries -> zero snap!
+      const flapW = Math.sin(u * Math.PI * 2);
+      const flapT = Math.sin(u * Math.PI * 2 - 0.45);
+      const glide = -0.18 + Math.sin(c) * 0.06;
+      return {
+        wrist: glide * (1 - env2) + flapW * 0.88 * env2,
+        tip: (glide - 0.06) * (1 - env2) + flapT * 0.94 * env2,
+        bodyBob: Math.sin(c) * 1.8 - flapW * 3.8 * env2,
+        tucked: 0
+      };
     }
 
     if (mode === 'songbird-burst') {
-      // Bounding flutter in bursts: 4 rapid beats lifting up -> short folded-wing arc
-      const cycle = ((phase * 0.55) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      if (cycle > Math.PI * 1.32) {
-        // Brief folded-wing bounding tuck
-        const t = (cycle - Math.PI * 1.32) / (Math.PI * 0.68);
-        return { wrist: 0.1, tip: 0.12, bodyBob: Math.sin(t * Math.PI) * 9 - 2, tucked: Math.sin(t * Math.PI) };
-      }
-      const rapid = Math.sin(cycle * 6.5);
-      const rapidLag = Math.sin(cycle * 6.5 - 0.4);
-      return { wrist: rapid * 0.95, tip: rapidLag, bodyBob: -3 - Math.sin(cycle * 0.75) * 6, tucked: 0 };
+      // C1-smooth bounding flutter bursts blending seamlessly into brief folded-wing arcs
+      const c = ((phase * 0.5) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const uTuck = clamp((c - Math.PI * 1.35) / (Math.PI * 0.65), 0, 1);
+      const tuck = Math.pow(Math.sin(uTuck * Math.PI), 2);
+      const flutter = 1 - tuck;
+      const rapidW = Math.sin(c * 6.0);
+      const rapidT = Math.sin(c * 6.0 - 0.4);
+      return {
+        wrist: rapidW * 0.92 * flutter,
+        tip: rapidT * 0.98 * flutter,
+        bodyBob: Math.sin(c) * 5.2 + tuck * 4.5,
+        tucked: tuck
+      };
     }
 
     if (mode === 'hoopoe') {
       // Iconic undulating "butterfly" bounce
       const s = Math.sin(p);
       const sLag = Math.sin(p - 0.35);
-      return { wrist: s * 0.95, tip: sLag, bodyBob: -Math.sin(p * 0.5) * 11, tucked: 0 };
+      return { wrist: s * 0.95, tip: sLag, bodyBob: -Math.sin(p * 0.5) * 10, tucked: 0 };
     }
 
     if (mode === 'swift') {
-      // Rapid crescent scythe beats + razor-sharp banked glides
-      const cycle = ((phase * 0.62) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      if (cycle > Math.PI * 1.25) {
-        return { wrist: 0.14, tip: 0.22, bodyBob: Math.sin(cycle) * 2.5, tucked: 0 };
-      }
-      return { wrist: Math.sin(cycle * 5.2) * 0.85, tip: Math.sin(cycle * 5.2 - 0.35), bodyBob: -Math.sin(cycle * 5.2) * 2, tucked: 0 };
+      // C1-smooth rapid crescent scythe beats blending seamlessly into banked glides
+      const c = ((phase * 0.55) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const uGlide = clamp((c - Math.PI * 1.25) / (Math.PI * 0.75), 0, 1);
+      const glideEnv = Math.pow(Math.sin(uGlide * Math.PI), 2);
+      const beatEnv = 1 - glideEnv;
+      return {
+        wrist: 0.14 * glideEnv + Math.sin(c * 5.0) * 0.84 * beatEnv,
+        tip: 0.22 * glideEnv + Math.sin(c * 5.0 - 0.35) * 0.92 * beatEnv,
+        bodyBob: -Math.sin(c * 5.0) * 2.0 * beatEnv + Math.sin(c) * 1.8,
+        tucked: 0
+      };
     }
 
     // Default steady purposeful flight ('direct', 'flamingo', 'cormorant', 'falcon')
@@ -94,16 +105,19 @@
     ctx.save();
     ctx.translate(0, bodyBob);
 
+    // Smooth continuous wingtip feather fan factor (+1 up -> 0 flat edge-on -> -1 down, ZERO midpoint snap!)
+    const fDir = -Math.tanh(tip * 2.4);
+
     // Far wing
     ctx.fillStyle = tint(24, 30, 36, 0.58);
     ctx.beginPath();
     ctx.moveTo(-16, -6);
     ctx.quadraticCurveTo(fWX - 4, fWY - 4, fTX, fTY);
-    ctx.lineTo(fTX + 9, fTY + (tip > 0 ? -4 : 5));
-    ctx.lineTo(fTX + 2, fTY + (tip > 0 ? -9 : 9));
-    ctx.lineTo(fTX + 12, fTY + (tip > 0 ? -12 : 12));
-    ctx.lineTo(fTX + 3, fTY + (tip > 0 ? -16 : 16));
-    ctx.lineTo(fTX + 13, fTY + (tip > 0 ? -19 : 19));
+    ctx.lineTo(fTX + 9, fTY + fDir * 4.5);
+    ctx.lineTo(fTX + 2, fTY + fDir * 9);
+    ctx.lineTo(fTX + 12, fTY + fDir * 12);
+    ctx.lineTo(fTX + 3, fTY + fDir * 16);
+    ctx.lineTo(fTX + 13, fTY + fDir * 19);
     ctx.quadraticCurveTo(fWX + 24, fWY * 0.62 - 6, 22, -4);
     ctx.closePath();
     ctx.fill();
@@ -171,8 +185,7 @@
       ctx.fillStyle = '#14181C'; ctx.beginPath(); ctx.arc(-98.7, -4.2, 0.7, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Near wing
-    const fDir = tip >= 0 ? -1 : 1;
+    // Near wing (reuses continuous fDir — zero flip snap at horizontal crossing!)
     ctx.fillStyle = tint(26, 32, 38, 0.52);
     ctx.beginPath();
     ctx.moveTo(-18, -1); ctx.quadraticCurveTo(nWX - 6, nWY * 0.85, nTX, nTY);
@@ -181,7 +194,7 @@
     ctx.lineTo(nTX + 15, nTY + fDir * 20); ctx.lineTo(nTX + 6, nTY + fDir * 24);
     ctx.quadraticCurveTo(nWX + 26, nWY * 0.55 + 2, 24, 3); ctx.closePath(); ctx.fill();
 
-    const wg = ctx.createLinearGradient(0, Math.min(-6, nWY), 0, Math.max(8, nWY));
+    const wg = ctx.createLinearGradient(0, -48, 0, 48);
     wg.addColorStop(0, tint(190, 200, 208, 0.48));
     wg.addColorStop(1, tint(136, 148, 158, 0.52));
     ctx.fillStyle = wg;
@@ -209,11 +222,13 @@
     ctx.save();
     ctx.translate(0, bodyBob);
 
+    const fDir = -Math.tanh(tip * 2.4);
+
     // Far wing (pure white coverts, jet-black trailing flight feathers)
     ctx.fillStyle = tint(22, 26, 30, 0.52);
     ctx.beginPath();
     ctx.moveTo(-14, -5); ctx.quadraticCurveTo(fWX, fWY, fTX, fTY);
-    ctx.lineTo(fTX + 10, fTY + 6); ctx.lineTo(fTX + 4, fTY + 11); ctx.lineTo(fTX + 12, fTY + 16);
+    ctx.lineTo(fTX + 10, fTY + fDir * 6); ctx.lineTo(fTX + 4, fTY + fDir * 11); ctx.lineTo(fTX + 12, fTY + fDir * 16);
     ctx.quadraticCurveTo(fWX + 24, fWY * 0.55 - 4, 24, -4); ctx.closePath(); ctx.fill();
     ctx.fillStyle = tint(246, 244, 238, 0.44);
     ctx.beginPath();
@@ -247,8 +262,7 @@
       ctx.fillStyle = '#181C20'; ctx.beginPath(); ctx.arc(-93.5, -3.2, 1.4, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Near wing (broad snowy white front + bold jet-black primaries & slotted tips)
-    const fDir = tip >= 0 ? -1 : 1;
+    // Near wing (broad snowy white front + bold jet-black primaries & smoothly fanned slotted tips)
     ctx.fillStyle = tint(20, 24, 28, 0.5);
     ctx.beginPath();
     ctx.moveTo(-16, -1); ctx.quadraticCurveTo(nWX - 4, nWY * 0.85, nTX, nTY);
@@ -279,11 +293,13 @@
     ctx.save();
     ctx.translate(0, bodyBob);
 
+    const fDir = -Math.tanh(tip * 2.4);
+
     // Far broad wing
     ctx.fillStyle = tint(24, 26, 30, 0.52);
     ctx.beginPath();
     ctx.moveTo(-18, -6); ctx.quadraticCurveTo(fWX, fWY, fTX, fTY);
-    ctx.lineTo(fTX + 12, fTY + 8); ctx.lineTo(fTX + 6, fTY + 15);
+    ctx.lineTo(fTX + 12, fTY + fDir * 8); ctx.lineTo(fTX + 6, fTY + fDir * 15);
     ctx.quadraticCurveTo(fWX + 28, fWY * 0.55 - 4, 30, -4); ctx.closePath(); ctx.fill();
     ctx.fillStyle = tint(248, 240, 234, 0.44);
     ctx.beginPath();
@@ -314,8 +330,7 @@
       ctx.fillStyle = '#1C1E22'; ctx.beginPath(); ctx.arc(-67, -8, 1.6, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Massive near wing (warm pinkish-white coverts + solid black trailing band & slotted tips)
-    const fDir = tip >= 0 ? -1 : 1;
+    // Massive near wing (warm pinkish-white coverts + solid black trailing band & smoothly fanned slotted tips)
     ctx.fillStyle = tint(22, 24, 28, 0.5);
     ctx.beginPath();
     ctx.moveTo(-22, -1); ctx.quadraticCurveTo(nWX - 6, nWY * 0.85, nTX, nTY);
@@ -413,12 +428,14 @@
     ctx.save();
     ctx.translate(0, bodyBob);
 
+    const fDir = -Math.tanh(tip * 2.4);
+
     // Far broad slotted wing
     ctx.fillStyle = tint(...cFlight, 0.55);
     ctx.beginPath();
     ctx.moveTo(-20, -6); ctx.quadraticCurveTo(fWX, fWY, fTX, fTY);
-    ctx.lineTo(fTX + 10, fTY + 4); ctx.lineTo(fTX + 3, fTY + 9);
-    ctx.lineTo(fTX + 12, fTY + 13); ctx.lineTo(fTX + 4, fTY + 18);
+    ctx.lineTo(fTX + 10, fTY + fDir * 4); ctx.lineTo(fTX + 3, fTY + fDir * 9);
+    ctx.lineTo(fTX + 12, fTY + fDir * 13); ctx.lineTo(fTX + 4, fTY + fDir * 18);
     ctx.quadraticCurveTo(fWX + 28, fWY * 0.55 - 4, 28, -4); ctx.closePath(); ctx.fill();
 
     ctx.fillStyle = tint(...cCovert, 0.52);
@@ -464,8 +481,7 @@
       ctx.fillStyle = '#141618'; ctx.beginPath(); ctx.arc(headX - 4.2, -3.2, 0.85, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Near broad slotted wing
-    const fDir = tip >= 0 ? -1 : 1;
+    // Near broad slotted wing (smooth continuous tip fan — zero midpoint snap!)
     ctx.fillStyle = tint(...cFlight, 0.52);
     ctx.beginPath();
     ctx.moveTo(-22, -1); ctx.quadraticCurveTo(nWX - 6, nWY * 0.85, nTX, nTY);
@@ -817,13 +833,14 @@
     ctx.save();
     ctx.translate(0, bodyBob);
 
-    // Far wing (folds sleekly along back during bounding tuck!)
-    if (wingOpen > 0.2) {
-      ctx.fillStyle = tint(...style.wing, 0.52);
-      ctx.beginPath();
-      ctx.moveTo(-10, -4); ctx.quadraticCurveTo(4, fWY, 28, fTY);
-      ctx.quadraticCurveTo(16, fWY * 0.5, 14, -2); ctx.closePath(); ctx.fill();
-    }
+    // Far wing (smoothly scales & fades during bounding tuck with zero pop!)
+    ctx.save();
+    ctx.globalAlpha = clamp(wingOpen * 1.4, 0, 1);
+    ctx.fillStyle = tint(...style.wing, 0.52);
+    ctx.beginPath();
+    ctx.moveTo(-10, -4); ctx.quadraticCurveTo(4, fWY, 28, fTY);
+    ctx.quadraticCurveTo(16, fWY * 0.5, 14, -2); ctx.closePath(); ctx.fill();
+    ctx.restore();
 
     // Tail (extra long wagging tail on White Wagtail!)
     const tailLen = style.longTail ? 84 : 58;
