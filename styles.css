@@ -1245,6 +1245,23 @@ button, input { font-family: inherit; }
 
 .lb-zoom-reset.hidden { display: none; }
 
+.lb-hd-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 166, 82, 0.55);
+  background: rgba(232, 166, 82, 0.14);
+  color: var(--accent-amber);
+  letter-spacing: 0.03em;
+}
+.lb-hd-pill.is-loading {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-light-muted);
+}
+.lb-hd-pill.hidden { display: none; }
+
 .lb-zoom-val {
   min-width: 44px;
   text-align: center;

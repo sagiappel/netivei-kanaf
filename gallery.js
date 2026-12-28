@@ -158,6 +158,7 @@
     const zoomOutBtn = document.getElementById('lb-zoom-out');
     const zoomValEl = document.getElementById('lb-zoom-val');
     const zoomResetBtn = document.getElementById('lb-zoom-reset');
+    const hdPillEl = document.getElementById('lb-hd-pill');
 
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 4.5;
@@ -172,6 +173,59 @@
     let panStartX = 0;
     let panStartY = 0;
     let suppressBackdropClick = false;
+    const fullLoadedIds = new Set();
+    const fullLoadingIds = new Set();
+
+    function updateHdPill(p) {
+      if (!hdPillEl) return;
+      if (!p || !p.full || p.full === p.large) {
+        hdPillEl.classList.add('hidden');
+        return;
+      }
+      if (fullLoadedIds.has(p.id)) {
+        hdPillEl.textContent = '4K';
+        hdPillEl.classList.remove('hidden', 'is-loading');
+      } else if (fullLoadingIds.has(p.id)) {
+        hdPillEl.textContent = '4K...';
+        hdPillEl.classList.remove('hidden');
+        hdPillEl.classList.add('is-loading');
+      } else {
+        hdPillEl.classList.add('hidden');
+      }
+    }
+
+    function maybeUpgradeToFull() {
+      const p = lightboxList[lightboxIdx];
+      if (!p || !p.full || p.full === p.large) return;
+      if (fullLoadedIds.has(p.id)) {
+        if (!imgEl.src.endsWith(p.full)) imgEl.src = p.full;
+        updateHdPill(p);
+        return;
+      }
+      if (fullLoadingIds.has(p.id)) return;
+      fullLoadingIds.add(p.id);
+      updateHdPill(p);
+
+      const targetId = p.id;
+      const fullUrl = p.full;
+      const hi = new Image();
+      hi.onload = () => {
+        fullLoadingIds.delete(targetId);
+        fullLoadedIds.add(targetId);
+        const cur = lightboxList[lightboxIdx];
+        if (lightboxOpen && cur && cur.id === targetId) {
+          imgEl.onload = null;
+          imgEl.src = fullUrl;
+          updateHdPill(cur);
+        }
+      };
+      hi.onerror = () => {
+        fullLoadingIds.delete(targetId);
+        const cur = lightboxList[lightboxIdx];
+        if (cur && cur.id === targetId) updateHdPill(cur);
+      };
+      hi.src = fullUrl;
+    }
 
     function clampPan(nextX, nextY, z) {
       if (z <= 1.01) return { x: 0, y: 0 };
@@ -228,6 +282,7 @@
       panX = clamped.x;
       panY = clamped.y;
       applyZoomTransform(instant);
+      if (zoom > 1.25) maybeUpgradeToFull();
       if (instant) {
         requestAnimationFrame(() => { if (!pointerDown) imgEl.classList.remove('is-dragging'); });
       }
@@ -240,8 +295,9 @@
       resetZoom(true);
       imgEl.classList.add('is-loading');
       imgEl.onload = () => imgEl.classList.remove('is-loading');
-      imgEl.src = p.large || p.medium;
+      imgEl.src = (fullLoadedIds.has(p.id) && p.full) ? p.full : (p.large || p.medium);
       imgEl.alt = p.hebrewName || p.englishName || 'צילום ציפור';
+      updateHdPill(p);
 
       titleEl.textContent = p.hebrewName || p.englishName || '';
       const subParts = [];
